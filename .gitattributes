@@ -2,3 +2,4 @@ scripts/linux/*.sh text eol=lf
 packaging/debian/* text eol=lf
 packaging/linux/*.desktop text eol=lf
 packaging/linux/*.xml text eol=lf
+packaging/rpm/*.spec text eol=lf

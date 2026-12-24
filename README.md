@@ -20,7 +20,7 @@
 > [migration](#sharing-connection-files-with-windows).
 
 [Download the x86-64 Linux beta](https://github.com/telenavisiteam/mremoteng-linux/releases/tag/v0.1.2)
-as a Debian package or portable AppImage. Both include .NET 10.
+as a Debian package, Fedora RPM or portable AppImage. All three include .NET 10.
 
 ## What it is
 
@@ -28,7 +28,7 @@ as a Debian package or portable AppImage. Both include .NET 10.
 [Avalonia](https://avaloniaui.net) and .NET 10, that opens the same connection files (`confCons.xml`), encrypted
 passwords included. A team can keep one connection file and use it from Windows mRemoteNG and from Linux.
 
-This fork was tested on Ubuntu 24.04 x86-64 under WSL2. The packaging scripts also support arm64.
+The x86-64 packages target Ubuntu 24.04 and Fedora 44. The Debian and AppImage builds also support arm64.
 
 ## Credits
 
@@ -213,6 +213,22 @@ and AnyDesk.
 
 To remove the app, run `sudo apt remove mremoteng`. Your connection files and settings are left in place.
 
+### Fedora (x86-64)
+
+Download the [RPM](https://github.com/telenavisiteam/mremoteng-linux/releases/download/v0.1.2/mremoteng-0.1.2-1.x86_64.rpm)
+and [SHA256SUMS](https://github.com/telenavisiteam/mremoteng-linux/releases/download/v0.1.2/SHA256SUMS)
+into the same directory. The RPM is unsigned. Verify its checksum before installing:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+sudo dnf install ./mremoteng-0.1.2-1.x86_64.rpm
+mremoteng
+```
+
+Embedded RDP requires FreeRDP 3 (`sudo dnf install freerdp` if recommended packages are disabled).
+On Wayland, enable XWayland. To uninstall, run
+`sudo dnf remove mremoteng`. Your connection files stay in your home directory.
+
 ### Portable AppImage
 
 Download the `.AppImage` and `SHA256SUMS` from the same release. From their directory on x86-64 Linux:
@@ -296,11 +312,29 @@ bash scripts/linux/test-appimage.sh artifacts/mRemoteNG-0.1.2-x86_64.AppImage  #
 For arm64, use the `arm64` Debian package and `runtime-aarch64`. The continuous runtime URL changes
 over time. A checksum mismatch requires verifying the new upstream release before updating the pin.
 
+To build the Fedora RPM, place the verified amd64 `.deb` in `artifacts/`. The spec reuses its
+self-contained application and desktop files. From the repository root on Fedora x86-64:
+
+```bash
+sudo dnf install rpm-build binutils tar xz
+cp COPYING.txt artifacts/
+rpmbuild -bb --define "_sourcedir $PWD/artifacts" --define "_rpmdir $PWD/artifacts" packaging/rpm/mremoteng.spec
+mv artifacts/x86_64/mremoteng-*.rpm artifacts/
+(cd artifacts && sha256sum mremoteng-0.1.2-1.x86_64.rpm)
+```
+
+Test the RPM in a disposable container. The test installs the package, opens a desktop on Xvfb,
+removes the package and verifies that the user's profile survives:
+
+```bash
+docker run --rm -v "$PWD:/work:ro" -w /work fedora:44 bash scripts/linux/test-rpm.sh artifacts/mremoteng-0.1.2-1.x86_64.rpm
+```
+
 To test the package, run [scripts/linux/test-deb.sh](scripts/linux/test-deb.sh) as root in a clean Debian or
 Ubuntu container. It installs the package, starts the app on a virtual X server and removes it again.
 
 The [Linux release workflow](.github/workflows/linux-release.yml) covers Debian packaging.
-AppImages are built separately using the commands above.
+AppImages and RPMs are built separately using the commands above.
 
 ## How this fork is organised
 
@@ -312,7 +346,7 @@ AppImages are built separately using the commands above.
 | `mRemoteNG.Vnc` | The VNC client (with Apple Remote Desktop logins) behind the VNC tabs. |
 | `*.Tests` | Tests for the projects above. |
 | `mRemoteNG` | The Windows app, as in mRemoteNG, except that it uses `mRemoteNG.Core`. |
-| `packaging/`, `scripts/linux/` | Debian and AppImage builds. |
+| `packaging/`, `scripts/linux/` | Debian, AppImage and RPM builds. |
 
 Other notes:
 
