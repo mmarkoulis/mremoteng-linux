@@ -31,8 +31,12 @@ echo "all found"
 echo "== mremoteng --version"
 mremoteng --version
 mremoteng --license | grep -F 'Version 2, June 1991'
-test -s /usr/share/doc/mremoteng/NOTICE.md
-gzip -t /usr/share/doc/mremoteng/{CREDITS.md,ThirdPartyNotices.txt}.gz
+# Minimal Ubuntu containers exclude /usr/share/doc during installation.
+docs="$(mktemp -d)"
+dpkg-deb --fsys-tarfile "$deb" | tar -xf - -C "$docs" ./usr/share/doc/mremoteng
+test -s "$docs/usr/share/doc/mremoteng/NOTICE.md"
+gzip -t "$docs/usr/share/doc/mremoteng/"{CREDITS.md,ThirdPartyNotices.txt}.gz
+rm -rf "$docs"
 
 echo "== The executable's helper modes (raw TCP relay; the askpass helper is the same executable)"
 set +e
