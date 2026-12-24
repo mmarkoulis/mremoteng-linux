@@ -1,4 +1,5 @@
 <!-- Modified by telenavisiteam on 2026-12-24. -->
+<!-- Repository links updated by mmarkoulis on 2026-12-24. -->
 <p align="center">
   <img width="96" src="packaging/linux/icons/128.png" alt="">
 </p>
@@ -14,13 +15,13 @@
 > **This is an unofficial, community-maintained fork.** It is not made by, affiliated with or endorsed by the
 > mRemoteNG project. All credit for mRemoteNG goes to its authors; see [Credits](#credits).
 > This repository builds on [KeithMarex's Linux port](https://github.com/KeithMarex/mremoteng-linux).
-> Report issues with this build [here](https://github.com/telenavisiteam/mremoteng-linux/issues).
+> Report issues with this build [here](https://github.com/mmarkoulis/mremoteng-linux/issues).
 
 > [!WARNING]
 > **Beta.** Back up your connection files before opening them. Windows DPAPI files require
 > [migration](#sharing-connection-files-with-windows).
 
-[Download the x86-64 Linux beta](https://github.com/telenavisiteam/mremoteng-linux/releases/tag/v0.1.2)
+[Download the x86-64 Linux beta](https://github.com/mmarkoulis/mremoteng-linux/releases/tag/v0.1.2)
 as a Debian package, Fedora RPM or portable AppImage. All three include .NET 10.
 
 ## What it is
@@ -197,7 +198,7 @@ These two protocols are new in this fork; Windows mRemoteNG does not have them.
 ### Debian or Ubuntu
 
 1. Download `mremoteng_0.1.2_amd64.deb` and `SHA256SUMS` from the
-   [Releases](https://github.com/telenavisiteam/mremoteng-linux/releases) page.
+   [Releases](https://github.com/mmarkoulis/mremoteng-linux/releases) page.
 2. Check the download and install it:
 
    ```bash
@@ -216,8 +217,8 @@ To remove the app, run `sudo apt remove mremoteng`. Your connection files and se
 
 ### Fedora (x86-64)
 
-Download the [RPM](https://github.com/telenavisiteam/mremoteng-linux/releases/download/v0.1.2/mremoteng-0.1.2-1.x86_64.rpm)
-and [SHA256SUMS](https://github.com/telenavisiteam/mremoteng-linux/releases/download/v0.1.2/SHA256SUMS)
+Download the [RPM](https://github.com/mmarkoulis/mremoteng-linux/releases/download/v0.1.2/mremoteng-0.1.2-1.x86_64.rpm)
+and [SHA256SUMS](https://github.com/mmarkoulis/mremoteng-linux/releases/download/v0.1.2/SHA256SUMS)
 into the same directory. The RPM is unsigned. Verify its checksum before installing:
 
 ```bash
@@ -371,9 +372,9 @@ distributed **without warranty**. See [NOTICE.md](NOTICE.md) for attribution and
 and [CREDITS.md](CREDITS.md) for the original contributors and third-party credits.
 
 Download the matching source and notices from the same
-[release page](https://github.com/telenavisiteam/mremoteng-linux/releases) as the binaries.
-For Linux v0.1.2 the [application and Debian/AppImage scripts](https://github.com/telenavisiteam/mremoteng-linux/tree/3a358572320adc0f0b8e3adf33eb1b22ae857e92)
-and [RPM recipe and instructions](https://github.com/telenavisiteam/mremoteng-linux/tree/8432876be40019707e82e80d8190537e7306e59c)
+[release page](https://github.com/mmarkoulis/mremoteng-linux/releases) as the binaries.
+For Linux v0.1.2 the [application and Debian/AppImage scripts](https://github.com/mmarkoulis/mremoteng-linux/tree/3a358572320adc0f0b8e3adf33eb1b22ae857e92)
+and [RPM recipe and instructions](https://github.com/mmarkoulis/mremoteng-linux/tree/8432876be40019707e82e80d8190537e7306e59c)
 are in separate commits. The RPM reuses the Debian application payload.
 
 For new builds, `mremoteng --license` prints the license and fork notice. See

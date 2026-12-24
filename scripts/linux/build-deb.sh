@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Modified by telenavisiteam on 2026-12-24.
+# Maintainer updated by mmarkoulis on 2026-12-24.
 # Builds the mRemoteNG for Linux Debian package: a self-contained .NET build (Debian ships no .NET) in
 # /usr/lib/mremoteng, started as /usr/bin/mremoteng, with desktop entry, icons and AppStream metadata.
 #
@@ -31,7 +32,7 @@ id=io.github.keithmarex.mremoteng
 
 version="$(dotnet msbuild "$project" -getProperty:Version)"
 maintainer="${DEB_MAINTAINER:-$(git -C "$repo" log -1 --format='%an <%ae>' 2>/dev/null || true)}"
-maintainer="${maintainer:-telenavisiteam <77585713+mmarkoulis@users.noreply.github.com>}"
+maintainer="${maintainer:-mmarkoulis <77585713+mmarkoulis@users.noreply.github.com>}"
 maintainer_sed="$(printf '%s' "$maintainer" | sed 's/[|&\\]/\\&/g')"
 
 # A release is described in the changelog and the AppStream metadata before it is built.

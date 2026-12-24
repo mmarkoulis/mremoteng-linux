@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Modified by telenavisiteam on 2026-12-24. -->
+<!-- Repository links updated by mmarkoulis on 2026-12-24. -->
 <component type="desktop-application">
   <id>io.github.keithmarex.mremoteng</id>
   <metadata_license>CC0-1.0</metadata_license>
@@ -23,8 +24,8 @@
     </p>
   </description>
   <launchable type="desktop-id">io.github.keithmarex.mremoteng.desktop</launchable>
-  <url type="homepage">https://github.com/telenavisiteam/mremoteng-linux</url>
-  <url type="bugtracker">https://github.com/telenavisiteam/mremoteng-linux/issues</url>
+  <url type="homepage">https://github.com/mmarkoulis/mremoteng-linux</url>
+  <url type="bugtracker">https://github.com/mmarkoulis/mremoteng-linux/issues</url>
   <developer id="io.github.keithmarex">
     <name>mRemoteNG for Linux contributors</name>
   </developer>
