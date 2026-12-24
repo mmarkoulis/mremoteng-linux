@@ -1,4 +1,5 @@
 # Modified by telenavisiteam on 2026-12-24.
+# Repository URL updated by mmarkoulis on 2026-12-24.
 # Use a freshly built Debian package containing all bundled license notices.
 %global debug_package %{nil}
 %global __brp_strip %{nil}
@@ -13,7 +14,7 @@ Version:        0.1.2
 Release:        1
 Summary:        Tabbed SSH, RDP and VNC connection manager
 License:        GPL-2.0-only AND MIT
-URL:            https://github.com/telenavisiteam/mremoteng-linux
+URL:            https://github.com/mmarkoulis/mremoteng-linux
 Source0:        %{name}_%{version}_amd64.deb
 Source1:        COPYING.txt
 ExclusiveArch:  x86_64

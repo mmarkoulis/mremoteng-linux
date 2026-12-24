@@ -18,8 +18,11 @@ License, version 2 only (GPL-2.0-only). It is distributed **without any warranty
 including the implied warranties of merchantability and fitness for a particular
 purpose. Read [COPYING.txt](COPYING.txt) for the full terms.
 
-Source and build instructions accompany the binaries at
-https://github.com/telenavisiteam/mremoteng-linux/releases . Select the release
+On 2026-12-24, mmarkoulis updated the project links and packaging metadata
+after the repository transferred to the mmarkoulis account.
+
+Source and build instructions accompany the binaries on the
+[releases page](https://github.com/mmarkoulis/mremoteng-linux/releases). Select the release
 matching the installed version. Keep the corresponding source available to
 recipients when redistributing binaries, including any changes and the scripts
 used to build and install them.

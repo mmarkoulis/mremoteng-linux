@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Modified by telenavisiteam on 2026-12-24.
+# Repository links updated by mmarkoulis on 2026-12-24.
 """Writes the Debian copyright file (DEP-5) of the mRemoteNG for Linux package.
 
 Every NuGet package that ends up in the package is listed with its own licence, read from its nuspec. A licence
@@ -97,7 +98,7 @@ def main(assets_file, rid, packages_dir, install_dir):
     print("Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/")
     mac = rid.startswith("osx-")
     print("Upstream-Name: mRemoteNG for " + ("macOS" if mac else "Linux"))
-    print("Source: https://github.com/telenavisiteam/mremoteng-linux")
+    print("Source: https://github.com/mmarkoulis/mremoteng-linux")
     print()
     print("Files: *")
     print("Copyright: 2007-2009 Felix Deimel, 2010-2013 Riley McArdle,")
@@ -105,7 +106,7 @@ def main(assets_file, rid, packages_dir, install_dir):
     print("License: GPL-2")
     print("Comment: Modified by telenavisiteam on 2026-12-24. Distributed without warranty.")
     print(" Run the executable with --license for the full terms and fork notice.")
-    print(" Source and build scripts: https://github.com/telenavisiteam/mremoteng-linux/releases")
+    print(" Source and build scripts: https://github.com/mmarkoulis/mremoteng-linux/releases")
     if mac:
         print(" Managed DLL paths below refer to components bundled inside mRemoteNG.Avalonia.")
     print()
