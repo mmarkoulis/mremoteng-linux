@@ -27,6 +27,7 @@ public sealed class VncDisplay : Control
 
     private readonly Dictionary<Key, uint> _pressed = [];
     private WriteableBitmap? _bitmap;
+    private int[] _screenRow = [];
     private Rect _screen;
     private byte _buttons;
     private int _refreshQueued;
@@ -129,7 +130,7 @@ public sealed class VncDisplay : Control
     private void CreateBitmap(Framebuffer framebuffer)
     {
         _bitmap?.Dispose();
-        // The framebuffer's fourth byte is padding, so the bitmap is opaque.
+        _screenRow = new int[framebuffer.Width];
         _bitmap = new WriteableBitmap(new PixelSize(framebuffer.Width, framebuffer.Height), new Vector(96, 96),
                                       PixelFormats.Bgra8888, AlphaFormat.Opaque);
         InvalidateMeasure();
@@ -160,25 +161,35 @@ public sealed class VncDisplay : Control
         using (ILockedFramebuffer target = _bitmap.Lock())
         {
             lock (framebuffer.SyncRoot)
-                CopyRows(framebuffer.Pixels, framebuffer.Width, framebuffer.Height, target);
+            {
+                for (int y = 0; y < framebuffer.Height; y++)
+                {
+                    CopyOpaqueRow(framebuffer.Pixels.AsSpan(y * framebuffer.Width, framebuffer.Width), _screenRow);
+                    Marshal.Copy(_screenRow, 0, target.Address + y * target.RowBytes, framebuffer.Width);
+                }
+            }
         }
 
         InvalidateVisual();
     }
 
-    // 32-bit pixels into a bitmap's rows (uint[] and int[] share their layout, which Marshal.Copy needs).
-    private static void CopyRows(uint[] pixels, int width, int height, ILockedFramebuffer target)
+    // RFB sends BGRX. Some compositors blend the padding byte even for an opaque bitmap.
+    // Only the screen needs this conversion; the cursor has real transparency.
+    internal static void CopyOpaqueRow(ReadOnlySpan<uint> pixels, Span<int> row)
     {
-        int[] source = (int[])(object)pixels;
-        for (int y = 0; y < height; y++)
-            Marshal.Copy(source, y * width, target.Address + y * target.RowBytes, width);
+        for (int x = 0; x < pixels.Length; x++)
+            row[x] = unchecked((int)(pixels[x] | 0xff000000u));
     }
 
     private void OnCursorChanged(CursorShape shape) => Dispatcher.UIThread.Post(() =>
     {
         using WriteableBitmap image = new(new PixelSize(shape.Width, shape.Height), new Vector(96, 96), PixelFormats.Bgra8888, AlphaFormat.Unpremul);
         using (ILockedFramebuffer target = image.Lock())
-            CopyRows(shape.Pixels, shape.Width, shape.Height, target);
+        {
+            int[] source = (int[])(object)shape.Pixels;
+            for (int y = 0; y < shape.Height; y++)
+                Marshal.Copy(source, y * shape.Width, target.Address + y * target.RowBytes, shape.Width);
+        }
 
         Cursor = new Cursor(image, new PixelPoint(shape.HotX, shape.HotY));
     });

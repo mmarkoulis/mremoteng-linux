@@ -45,7 +45,8 @@ namespace mRemoteNG.Config.Serializers
         public string LegacyFullFileDecrypt(string xml)
         {
             if (string.IsNullOrEmpty(xml)) return "";
-            if (xml.Contains("<?xml version=\"1.0\" encoding=\"utf-8\"?>") || xml.Contains("<?xml version='1.0' encoding='utf-8'?>")) return xml;
+            // XML declarations are optional. Legacy whole-file ciphertext is base64, which cannot start with '<'.
+            if (xml.AsSpan().TrimStart().StartsWith("<", StringComparison.Ordinal)) return xml;
 
             string decryptedContent = "";
             bool notDecr;

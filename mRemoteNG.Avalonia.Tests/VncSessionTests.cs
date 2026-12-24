@@ -33,6 +33,14 @@ public class VncSessionTests
     public void Teardown() => _server.Dispose();
 
     [Test]
+    public void ScreenPaddingNeverMakesTheRemoteDesktopTransparent()
+    {
+        int[] row = new int[3];
+        VncDisplay.CopyOpaqueRow([0x0055dc28, 0x8055dc28, 0xff55dc28], row);
+        Assert.That(row, Is.All.EqualTo(unchecked((int)0xff55dc28)));
+    }
+
+    [Test]
     public async Task TheTabConnectsWhenShownAndListsItselfAsOpen()
     {
         VncSessionViewModel session = Session();

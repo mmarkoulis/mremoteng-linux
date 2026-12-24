@@ -1,3 +1,13 @@
+mremoteng (0.1.2) unstable; urgency=medium
+
+  * Add a portable AppImage build for Linux.
+  * Explain how to migrate Windows DPAPI-protected connection files.
+  * Restrict new connection files and sidecars to their owner.
+  * Display VNC pixels correctly when the server sends zero padding.
+  * Avoid hidden FreeRDP terminal prompts for remote logon screens.
+
+ -- @MAINTAINER@  Thu, 24 Dec 2026 06:00:00 +0000
+
 mremoteng (0.1.0) unstable; urgency=medium
 
   * First beta release of mRemoteNG for Linux, an unofficial port of

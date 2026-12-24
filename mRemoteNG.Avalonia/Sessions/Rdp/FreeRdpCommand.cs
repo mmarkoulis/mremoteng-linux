@@ -59,6 +59,9 @@ internal static class FreeRdpCommand
             arguments.Add("/d:" + credentials.Domain);
         if (credentials.Password.Length > 0)
             arguments.Add("/p:" + credentials.Password);
+        else if (!connection.UseCredSsp)
+            // Ask for credentials on the remote logon screen. FreeRDP's terminal prompt is invisible in a tab.
+            arguments.Add("/p");
 
         bool ownWindow = AddDisplay(connection, display, arguments);
         arguments.Add("/bpp:" + ((int)connection.Colors).ToString(CultureInfo.InvariantCulture));

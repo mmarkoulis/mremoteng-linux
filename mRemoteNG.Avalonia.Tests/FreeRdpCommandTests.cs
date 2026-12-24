@@ -30,6 +30,17 @@ public class FreeRdpCommandTests
     }
 
     [Test]
+    public void RemoteLogonScreenDoesNotWaitForAnInvisibleTerminalPrompt()
+    {
+        ConnectionInfo connection = Rdp();
+        connection.UseCredSsp = false;
+        var plan = FreeRdpCommand.Build(connection, InTab, new LoginCredentials("local", "", ""), "deny", Program);
+
+        Assert.That(plan.Arguments, Does.Contain("/p").And.Contain("/sec:nla:off"));
+        Assert.That(Build(connection).Arguments, Does.Not.Contain("/p"));
+    }
+
+    [Test]
     public void ANonDefaultPortIsPassed()
     {
         ConnectionInfo connection = Rdp();

@@ -40,7 +40,7 @@ public class SpiceConnectorTests
     [TearDown]
     public void Teardown() => _directory.Dispose();
 
-    [Test]
+    [Test, System.Runtime.Versioning.SupportedOSPlatform("linux")]
     public async Task ADirectConsoleGoesToQemuWithThePasswordInTheViewersFileOnly()
     {
         ConnectionInfo connection = Spice("kvm1", 5901, SpiceSource.Direct);

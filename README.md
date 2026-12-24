@@ -12,11 +12,15 @@
 > [!IMPORTANT]
 > **This is an unofficial, community-maintained fork.** It is not made by, affiliated with or endorsed by the
 > mRemoteNG project. All credit for mRemoteNG goes to its authors; see [Credits](#credits).
-> Please report problems with the Linux app [here](https://github.com/KeithMarex/mremoteng-linux/issues), not to
-> the mRemoteNG project.
+> This repository builds on [KeithMarex's Linux port](https://github.com/KeithMarex/mremoteng-linux).
+> Report issues with this build [here](https://github.com/telenavisiteam/mremoteng-linux/issues).
 
 > [!WARNING]
-> **Beta.** Version 0.1.0 is the first release. Expect rough edges, and keep a backup of your connection files.
+> **Beta.** Back up your connection files before opening them. Windows DPAPI files require
+> [migration](#sharing-connection-files-with-windows).
+
+[Download the x86-64 Linux beta](https://github.com/telenavisiteam/mremoteng-linux/releases/tag/v0.1.2)
+as a Debian package or portable AppImage. Both include .NET 10.
 
 ## What it is
 
@@ -24,7 +28,7 @@
 [Avalonia](https://avaloniaui.net) and .NET 10, that opens the same connection files (`confCons.xml`), encrypted
 passwords included. A team can keep one connection file and use it from Windows mRemoteNG and from Linux.
 
-It runs on Debian 12 and 13, Ubuntu 24.04 and Zorin OS 18, on amd64 and arm64.
+This fork was tested on Ubuntu 24.04 x86-64 under WSL2. The packaging scripts also support arm64.
 
 ## Credits
 
@@ -184,17 +188,20 @@ These two protocols are new in this fork; Windows mRemoteNG does not have them.
 - **SFTP** does not use the SSH agent or `ProxyJump`/`ProxyCommand` from `ssh_config`.
 - **SPICE:** a Proxmox VE console cannot go through an SSH tunnel (it uses Proxmox's SPICE proxy on port 3128), and
   QEMU's SPICE port with TLS is not supported.
-- The app is in English only, has no Help or About window yet, and is packaged only as a `.deb`.
+- The app is in English only and has no Help or About window yet.
+- The desktop and embedded RDP sessions use X11. On Wayland, enable XWayland.
 
 ## Install
 
-1. Download `mremoteng_<version>_amd64.deb` (or `_arm64.deb`) and `SHA256SUMS` from the
-   [Releases](https://github.com/KeithMarex/mremoteng-linux/releases) page.
+### Debian or Ubuntu
+
+1. Download `mremoteng_0.1.2_amd64.deb` and `SHA256SUMS` from the
+   [Releases](https://github.com/telenavisiteam/mremoteng-linux/releases) page.
 2. Check the download and install it:
 
    ```bash
    sha256sum -c SHA256SUMS --ignore-missing
-   sudo apt install ./mremoteng_0.1.0_amd64.deb
+   sudo apt install ./mremoteng_0.1.2_amd64.deb
    ```
 
 3. Start **mRemoteNG** from the applications menu, or run `mremoteng`.
@@ -206,6 +213,20 @@ and AnyDesk.
 
 To remove the app, run `sudo apt remove mremoteng`. Your connection files and settings are left in place.
 
+### Portable AppImage
+
+Download the `.AppImage` and `SHA256SUMS` from the same release. From their directory on x86-64 Linux:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+chmod +x mRemoteNG-0.1.2-x86_64.AppImage
+./mRemoteNG-0.1.2-x86_64.AppImage
+```
+
+If FUSE is unavailable, add `--appimage-extract-and-run`. The AppImage bundles .NET and uses the host's
+desktop libraries, ICU, OpenSSL, OpenSSH and FreeRDP 3 (`freerdp3-x11` on Ubuntu). It uses the same profile
+as the Debian package. On Wayland, launch from a desktop session with XWayland running and `DISPLAY` set.
+
 ## Sharing connection files with Windows
 
 The Linux app writes connection files that Windows mRemoteNG can open.
@@ -213,7 +234,10 @@ The Linux app writes connection files that Windows mRemoteNG can open.
 - **File format.** By default it writes file format 2.7, which Windows mRemoteNG 1.77 and later read and write.
   You can choose 2.8 (Windows 1.78.1 and later) or 2.9 in Options.
 - **Passwords.** Passwords are encrypted the same way as on Windows. The file password (master password) is set
-  with the Password property of the root node.
+  with the Password property of the root node. If the file uses Windows DPAPI, open it under the original
+  Windows account and save a separate copy using master password protection before transferring it to Linux.
+  Keep the original until you have verified the copy. New Linux connection files and sidecars are owner-only
+  on filesystems that support Unix permissions.
 - **SFTP, FTP and SPICE connections.** Windows mRemoteNG does not know these protocols, so they are stored in a
   way it can read:
   - In `confCons.xml`, FTP is saved as RAW, SFTP as SSH2 and SPICE as VNC.
@@ -258,11 +282,25 @@ scripts/linux/build-deb.sh amd64            # or arm64; the package goes to arti
 
 This needs `dpkg-deb`, `python3` and `strip`. For arm64 it also needs `binutils-aarch64-linux-gnu`.
 
+To package the same build as an AppImage, install `squashfs-tools` and use the matching
+[type 2 runtime](https://github.com/AppImage/type2-runtime/releases). The script checks the runtime's
+SHA-256 against the pinned build before combining it with the application.
+
+```bash
+curl -fL https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -o artifacts/runtime-x86_64
+bash scripts/linux/build-appimage.sh artifacts/mremoteng_0.1.2_amd64.deb artifacts/runtime-x86_64
+bash scripts/linux/test-appimage.sh artifacts/mRemoteNG-0.1.2-x86_64.AppImage  # requires xvfb and xauth
+(cd artifacts && sha256sum *.deb *.AppImage > SHA256SUMS)
+```
+
+For arm64, use the `arm64` Debian package and `runtime-aarch64`. The continuous runtime URL changes
+over time. A checksum mismatch requires verifying the new upstream release before updating the pin.
+
 To test the package, run [scripts/linux/test-deb.sh](scripts/linux/test-deb.sh) as root in a clean Debian or
 Ubuntu container. It installs the package, starts the app on a virtual X server and removes it again.
 
-[.github/workflows/linux-release.yml](.github/workflows/linux-release.yml) does all of this in CI. On a `v*` tag it
-publishes the release.
+The [Linux release workflow](.github/workflows/linux-release.yml) covers Debian packaging.
+AppImages are built separately using the commands above.
 
 ## How this fork is organised
 
@@ -274,7 +312,7 @@ publishes the release.
 | `mRemoteNG.Vnc` | The VNC client (with Apple Remote Desktop logins) behind the VNC tabs. |
 | `*.Tests` | Tests for the projects above. |
 | `mRemoteNG` | The Windows app, as in mRemoteNG, except that it uses `mRemoteNG.Core`. |
-| `packaging/`, `scripts/linux/` | The Debian package. |
+| `packaging/`, `scripts/linux/` | Debian and AppImage builds. |
 
 Other notes:
 

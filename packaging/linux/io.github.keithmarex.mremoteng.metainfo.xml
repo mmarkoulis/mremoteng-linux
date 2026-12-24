@@ -22,8 +22,8 @@
     </p>
   </description>
   <launchable type="desktop-id">io.github.keithmarex.mremoteng.desktop</launchable>
-  <url type="homepage">https://github.com/KeithMarex/mremoteng-linux</url>
-  <url type="bugtracker">https://github.com/KeithMarex/mremoteng-linux/issues</url>
+  <url type="homepage">https://github.com/telenavisiteam/mremoteng-linux</url>
+  <url type="bugtracker">https://github.com/telenavisiteam/mremoteng-linux/issues</url>
   <developer id="io.github.keithmarex">
     <name>mRemoteNG for Linux contributors</name>
   </developer>
@@ -32,6 +32,11 @@
   </provides>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.1.2" date="2026-12-24" type="development">
+      <description>
+        <p>Portable AppImage build, guidance for Windows DPAPI files and private permissions for new connection files.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-10-19" type="development">
       <description>
         <p>

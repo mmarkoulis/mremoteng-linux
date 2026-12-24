@@ -136,8 +136,31 @@ public sealed class ConnectionFileService(AppSettings settings)
     // connection file behind (the file may be shared with Windows users).
     private static void WriteAtomically(string filePath, string content)
     {
-        string temporaryFile = filePath + ".saving";
-        File.WriteAllText(temporaryFile, content);
-        File.Move(temporaryFile, filePath, overwrite: true);
+        string temporaryFile = Path.Combine(Path.GetDirectoryName(filePath)!, Path.GetRandomFileName());
+        FileStreamOptions options = new() { Mode = FileMode.CreateNew, Access = FileAccess.Write };
+        if (!OperatingSystem.IsWindows())
+            options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+
+        var stream = new FileStream(temporaryFile, options);
+        try
+        {
+            using (stream)
+            using (var writer = new StreamWriter(stream))
+                writer.Write(content);
+
+            // Keep deliberate sharing permissions on existing files, after all content has been written.
+            if (!OperatingSystem.IsWindows() && File.Exists(filePath))
+            {
+                const UnixFileMode readWrite = UnixFileMode.UserRead | UnixFileMode.UserWrite |
+                    UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.OtherRead | UnixFileMode.OtherWrite;
+                File.SetUnixFileMode(temporaryFile, File.GetUnixFileMode(filePath) & readWrite);
+            }
+            File.Move(temporaryFile, filePath, overwrite: true);
+        }
+        catch
+        {
+            File.Delete(temporaryFile);
+            throw;
+        }
     }
 }

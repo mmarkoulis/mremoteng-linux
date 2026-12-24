@@ -46,6 +46,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 ValidateConnectionFileVersion();
 
                 XmlElement rootXmlElement = _xmlDocument.DocumentElement;
+                if (string.Equals(rootXmlElement.GetAttribute("KeyProtection"), "Dpapi", StringComparison.OrdinalIgnoreCase))
+                    throw new NotSupportedException("This connection file uses Windows DPAPI. Open it under the original Windows account and save a copy with master password protection.");
+
                 InitializeRootNode(rootXmlElement);
                 CreateDecryptor(_rootNodeInfo, rootXmlElement);
                 ConnectionTreeModel connectionTreeModel = new();

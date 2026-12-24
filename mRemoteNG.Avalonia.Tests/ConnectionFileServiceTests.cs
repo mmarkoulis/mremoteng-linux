@@ -59,6 +59,23 @@ public class ConnectionFileServiceTests
     }
 
     [Test]
+    public void WindowsDpapiFileExplainsMigrationAndKeepsThePreviousFileOpen()
+    {
+        string first = _directory.File("first.xml");
+        _service.CreateNew(first);
+        string path = _directory.File("windows.xml");
+        const string xml = """<Connections ConfVersion="2.9" KeyProtection="Dpapi" />""";
+        File.WriteAllText(path, xml);
+
+        var error = Assert.Throws<NotSupportedException>(() => _service.Open(path, UnexpectedPasswordPrompt));
+
+        Assert.That(error!.Message, Does.Contain("DPAPI").And.Contain("master password"));
+        Assert.That(_service.FilePath, Is.EqualTo(first));
+        _service.Save();
+        Assert.That(File.ReadAllText(path), Is.EqualTo(xml));
+    }
+
+    [Test]
     public void ConnectionsAndPasswordsSurviveSaveAndOpen()
     {
         string path = _directory.File("confCons.xml");
@@ -119,7 +136,23 @@ public class ConnectionFileServiceTests
         _service.Save();
 
         Assert.That(Directory.GetFiles(_directory.Path, "confCons.xml.*.backup"), Has.Length.EqualTo(1));
-        Assert.That(File.Exists(path + ".saving"), Is.False);
+        Assert.That(Directory.GetFiles(_directory.Path), Has.Length.EqualTo(2));
+    }
+
+    [Test, System.Runtime.Versioning.SupportedOSPlatform("linux")]
+    public void NewFilesArePrivateAndSavingKeepsExplicitGroupAccess()
+    {
+        if (OperatingSystem.IsWindows())
+            Assert.Ignore("Unix file permissions");
+
+        string path = _directory.File("confCons.xml");
+        _service.CreateNew(path);
+        const UnixFileMode ownerOnly = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        Assert.That(File.GetUnixFileMode(path), Is.EqualTo(ownerOnly));
+
+        File.SetUnixFileMode(path, ownerOnly | UnixFileMode.GroupRead);
+        _service.Save();
+        Assert.That(File.GetUnixFileMode(path), Is.EqualTo(ownerOnly | UnixFileMode.GroupRead));
     }
 
     [Test]
@@ -181,6 +214,8 @@ public class ConnectionFileSidecarTests
         _service.RootNode!.AddChild(sftp);
         _service.Save();
         Assert.That(File.Exists(path + ".linux.json"), Is.True);
+        if (!OperatingSystem.IsWindows())
+            Assert.That(File.GetUnixFileMode(path + ".linux.json"), Is.EqualTo(UnixFileMode.UserRead | UnixFileMode.UserWrite));
 
         // Windows 1.77 keeps Protocol="SSH2" but drops the PluginData element when it saves.
         XDocument document = XDocument.Load(path);

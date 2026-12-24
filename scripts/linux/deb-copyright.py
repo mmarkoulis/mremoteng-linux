@@ -95,7 +95,7 @@ def main(assets_file, rid, packages_dir, install_dir):
 
     print("Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/")
     print("Upstream-Name: mRemoteNG for Linux")
-    print("Source: https://github.com/KeithMarex/mremoteng-linux")
+    print("Source: https://github.com/telenavisiteam/mremoteng-linux")
     print()
     print("Files: *")
     print("Copyright: 2007-2026 The mRemoteNG project and contributors")

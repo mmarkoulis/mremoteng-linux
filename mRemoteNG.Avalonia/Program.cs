@@ -25,6 +25,13 @@ internal static class Program
             return 0;
         }
 
+        // The desktop backend and embedded FreeRDP windows both need an X display.
+        if (OperatingSystem.IsLinux() && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DISPLAY")))
+        {
+            Console.Error.WriteLine("mRemoteNG requires a graphical display. On Wayland, enable XWayland and launch from the desktop session.");
+            return 1;
+        }
+
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             CoreRuntime.MessageCollector.AddExceptionStackTrace("Unhandled error", (Exception)e.ExceptionObject);
         TaskScheduler.UnobservedTaskException += (_, e) =>
