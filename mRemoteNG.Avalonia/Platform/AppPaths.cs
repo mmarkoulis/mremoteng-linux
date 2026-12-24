@@ -1,6 +1,6 @@
 namespace mRemoteNG.Avalonia.Platform;
 
-/// <summary>Where the Linux app keeps its files, following the XDG base directory specification.</summary>
+/// <summary>Application directories: XDG on Linux, the user's Library on macOS.</summary>
 public sealed class AppPaths(string configDirectory, string dataDirectory, string? stateDirectory = null,
                              string? runtimeDirectory = null)
 {
@@ -29,6 +29,13 @@ public sealed class AppPaths(string configDirectory, string dataDirectory, strin
     public string LogFile => Path.Combine(StateDirectory, "mRemoteNG.log");
 
     public string DefaultConnectionFile => Path.Combine(DataDirectory, "confCons.xml");
+
+    internal static AppPaths ForMac(string home, string temporaryDirectory)
+    {
+        string support = Path.Combine(home, "Library", "Application Support", AppDirectoryName);
+        return new AppPaths(support, support, Path.Combine(home, "Library", "Logs", AppDirectoryName),
+                            Path.Combine(temporaryDirectory, AppDirectoryName));
+    }
 
     public static AppPaths FromEnvironment(Func<string, string?>? getEnvironmentVariable = null)
     {

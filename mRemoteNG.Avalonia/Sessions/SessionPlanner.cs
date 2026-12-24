@@ -100,13 +100,23 @@ public sealed class SessionPlanner(SessionPrograms programs)
 /// <summary>The programs sessions run, and how they are found.</summary>
 public sealed class SessionPrograms
 {
+    internal static SessionPrograms ForMac() => new()
+    {
+        Ssh = "/usr/bin/ssh",
+        Browser = "/usr/bin/open",
+        FreeRdp = "sdl-freerdp",
+        Shell = Environment.GetEnvironmentVariable("SHELL") is { Length: > 0 } shell ? shell : "/bin/zsh",
+        // Apps opened from Finder don't inherit the user's interactive shell PATH.
+        Find = program => FindOnPath(program, "/opt/homebrew/bin:/usr/local/bin")
+    };
+
     public string Ssh { get; init; } = "ssh";
 
     public string Telnet { get; init; } = "telnet";
 
     public string Rlogin { get; init; } = "rlogin";
 
-    /// <summary>FreeRDP 3's X11 client, for RDP.</summary>
+    /// <summary>FreeRDP 3's X11 or SDL client.</summary>
     public string FreeRdp { get; init; } = "xfreerdp3";
 
     public string PowerShell { get; init; } = "pwsh";
@@ -132,7 +142,7 @@ public sealed class SessionPrograms
     public Func<SessionPlan, Task<int>> StartDetached { get; init; } = ProgramLauncher.Start;
 
     /// <summary>Finds a program on the PATH (or checks a path); null when it is not installed.</summary>
-    public Func<string, string?> Find { get; init; } = FindOnPath;
+    public Func<string, string?> Find { get; init; } = program => FindOnPath(program);
 
     /// <exception cref="SessionException">The program is not installed.</exception>
     internal string Locate(string program, string? package) =>
@@ -141,12 +151,14 @@ public sealed class SessionPrograms
     internal static string? AppExecutable(string? processPath) =>
         string.IsNullOrEmpty(processPath) || Path.GetFileNameWithoutExtension(processPath) == "dotnet" ? null : processPath;
 
-    private static string? FindOnPath(string program)
+    private static string? FindOnPath(string program, string? fallback = null)
     {
         if (program.Contains('/'))
             return File.Exists(program) ? program : null;
 
         string path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        if (fallback is not null)
+            path += ":" + fallback;
         return path.Split(':', StringSplitOptions.RemoveEmptyEntries)
                    .Select(directory => Path.Combine(directory, program))
                    .FirstOrDefault(IsExecutable);

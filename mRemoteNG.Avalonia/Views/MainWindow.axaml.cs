@@ -26,6 +26,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        if (OperatingSystem.IsMacOS())
+        {
+            foreach (MenuItem item in MainMenu.GetLogicalDescendants().OfType<MenuItem>())
+                if (item.InputGesture is { } gesture && gesture.KeyModifiers.HasFlag(KeyModifiers.Control))
+                    item.InputGesture = new KeyGesture(gesture.Key, (gesture.KeyModifiers & ~KeyModifiers.Control) | KeyModifiers.Meta);
+        }
         ConnectionTree.AddHandler(PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel);
         ConnectionTree.AddHandler(PointerMovedEvent, OnTreePointerMoved, RoutingStrategies.Tunnel);
         ConnectionTree.AddHandler(PointerReleasedEvent, (_, _) => _dragStart = null, RoutingStrategies.Tunnel);
@@ -151,7 +157,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void OnMenuShortcut(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0)
+        if (e.Handled || (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta | KeyModifiers.Alt)) == 0)
             return;
 
         MenuItem? item = MainMenu.GetLogicalDescendants().OfType<MenuItem>()

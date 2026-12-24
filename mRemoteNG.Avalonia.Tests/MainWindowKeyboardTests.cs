@@ -60,9 +60,9 @@ public class MainWindowKeyboardTests
         WaitFor(() => viewModel.Sessions.Items.Count == 0); // cat got it, ended cleanly, and its tab closed
 
         window.GetVisualDescendants().OfType<TreeViewItem>().Single(item => item.IsSelected).Focus();
-        Press(window, PhysicalKey.D, RawInputModifiers.Control);
+        Press(window, PhysicalKey.D, OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control);
 
-        Assert.That(root.Children, Has.Count.EqualTo(2), "Ctrl+D in the tree duplicates");
+        Assert.That(root.Children, Has.Count.EqualTo(2), "The duplicate shortcut in the tree duplicates");
         window.Close();
     }
 

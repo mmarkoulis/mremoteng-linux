@@ -6,6 +6,16 @@ namespace mRemoteNG.Avalonia.Tests;
 public class AppPathsTests
 {
     [Test]
+    public void MacKeepsDocumentsInApplicationSupportAndSocketsInTheUserTempDirectory()
+    {
+        AppPaths paths = AppPaths.ForMac("/Users/alice", "/var/folders/u/T/");
+        Assert.That(paths.DefaultConnectionFile, Is.EqualTo("/Users/alice/Library/Application Support/mRemoteNG/confCons.xml"));
+        Assert.That(paths.ConfigDirectory, Is.EqualTo(paths.DataDirectory));
+        Assert.That(paths.LogFile, Is.EqualTo("/Users/alice/Library/Logs/mRemoteNG/mRemoteNG.log"));
+        Assert.That(paths.RuntimeDirectory, Is.EqualTo("/var/folders/u/T/mRemoteNG"));
+    }
+
+    [Test]
     public void UsesXdgDirectoriesWhenSet()
     {
         AppPaths paths = AppPaths.FromEnvironment(Environment(("HOME", "/home/u"), ("XDG_CONFIG_HOME", "/cfg"), ("XDG_DATA_HOME", "/data")));

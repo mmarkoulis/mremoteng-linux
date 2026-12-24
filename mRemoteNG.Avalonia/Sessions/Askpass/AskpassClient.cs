@@ -102,8 +102,8 @@ internal static class TerminalPrompt
         {
             using FileStream tty = new(Terminal, FileMode.Open, FileAccess.ReadWrite);
             Write(tty, prompt);
-            if (!echo)
-                SetEcho(false);
+            if (!echo && !SetEcho(false))
+                return null;
             try
             {
                 return ReadLine(tty);
@@ -138,12 +138,14 @@ internal static class TerminalPrompt
         return value < 0 && line.Count == 0 ? null : Encoding.UTF8.GetString([.. line]).TrimEnd('\r');
     }
 
-    private static void SetEcho(bool on)
+    private static bool SetEcho(bool on)
     {
-        using Process? stty = Process.Start(new ProcessStartInfo("stty", ["-F", Terminal, on ? "echo" : "-echo"])
+        string deviceFlag = OperatingSystem.IsMacOS() ? "-f" : "-F";
+        using Process? stty = Process.Start(new ProcessStartInfo("stty", [deviceFlag, Terminal, on ? "echo" : "-echo"])
         {
             UseShellExecute = false
         });
         stty?.WaitForExit();
+        return stty?.ExitCode == 0;
     }
 }

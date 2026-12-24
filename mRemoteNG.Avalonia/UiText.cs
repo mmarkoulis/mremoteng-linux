@@ -147,12 +147,14 @@ public static class UiText
     public const string FtpNoEncryption = "None (unencrypted)";
     public const string StartDirectoryName = "Start directory";
     public const string StartDirectoryDescription = "The server directory the tab opens in; empty for the user's home directory.";
-    public const string TerminalShortcuts = "Ctrl+Shift+C copies the selection, Ctrl+Shift+V pastes, Ctrl+Shift+W closes the tab, Ctrl+scroll wheel zooms.";
+    public static string TerminalShortcuts => OperatingSystem.IsMacOS()
+        ? "⌘C copies the selection, ⌘V pastes, ⌘W closes the tab, ⌘+scroll wheel zooms."
+        : "Ctrl+Shift+C copies the selection, Ctrl+Shift+V pastes, Ctrl+Shift+W closes the tab, Ctrl+scroll wheel zooms.";
     public const string Ssh1NotSupported = "SSH version 1 is not supported by OpenSSH. Change the connection's protocol to SSH version 2.";
     public const string UnsafeHostname = "The host name contains characters that are not allowed (spaces, control characters or a leading '-').";
     public const string UnsafeUsername = "The user name contains characters that are not allowed (spaces, control characters or a leading '-').";
     public const string PuttySessionIgnored = "The PuTTY session name is not a valid ssh_config host name and was left out.";
-    public const string OpeningCommandNotSupported = "The opening command is not sent yet by mRemoteNG for Linux.";
+    public const string OpeningCommandNotSupported = "The opening command is not sent yet by this version of mRemoteNG.";
     public const string StoredPasswordUnavailable = "The stored password cannot be handed to ssh; type it in the terminal.";
     public const string WslWindowsOnly = "WSL connections open a Linux distribution on a Windows computer; they exist only on Windows.";
     public const string ServerClosedConnection = "The server closed the connection.";
@@ -181,15 +183,15 @@ public static class UiText
     public const string ExternalToolNotSet = "The connection names no external tool (set External Tool in its properties).";
     public const string FreeRdpNotFound =
         "RDP needs FreeRDP 3: install the freerdp3-x11 package (on Debian 12 from bookworm-backports).";
-    public const string RdpInOwnWindow = "The remote desktop is open in its own full-screen window.";
-    public const string RdpCustomDrivesAsHome = "Drive letters do not exist on Linux; your home folder is shared instead of the chosen drives.";
+    public const string RdpInOwnWindow = "The remote desktop is open in a separate window.";
+    public const string RdpCustomDrivesAsHome = "Drive letters are unavailable; your home folder is shared instead of the chosen drives.";
     public const string RdpGatewayWithoutHost = "The Remote Desktop Gateway has no host name and is not used.";
     public const string RdpGatewayLoginIgnored =
         "The gateway's login (smart card or external credential provider) is not supported here; the gateway asks for none.";
     public const string RdpGatewayValueWithComma =
-        "A gateway setting (host, user name, domain, password or access token) contains a comma or quote, which xfreerdp cannot take.";
+        "A gateway setting (host, user name, domain, password or access token) contains a comma or quote, which FreeRDP cannot take.";
     public const string ExternalCredentialProviderIgnored =
-        "External credential providers are not supported by mRemoteNG for Linux yet; the connection's own login is used.";
+        "External credential providers are not supported here yet; the connection's own login is used.";
     public const string NotAnRdpServer = "the server did not answer as a Remote Desktop server";
     public const string NoServerCertificate = "the server sent no certificate";
     public const string CertificateRejected = "The server's certificate was not accepted.";
@@ -210,7 +212,7 @@ public static class UiText
     public static string CouldNotOpen(string path) => $"Could not open {path}";
     public static string CouldNotSave(string path) => $"Could not save {path}";
     public static string CouldNotImport(string path) => $"Could not import {path}";
-    public static string ProtocolNotSupported(string protocol) => $"{protocol} connections cannot be opened in mRemoteNG for Linux yet.";
+    public static string ProtocolNotSupported(string protocol) => $"{protocol} connections cannot be opened on this platform yet.";
     public static string InvalidPort(int port) => $"{port} is not a valid port number.";
     public static string SshTunnelTitle(string tunnel) => $"SSH tunnel {tunnel}";
     public static string OpeningSshTunnelStatus(string tunnel) => $"Opening the SSH tunnel through {tunnel}…";
@@ -238,16 +240,16 @@ public static class UiText
     public static string NeedsAppExecutable(string protocol) =>
         $"{protocol} connections need mRemoteNG to run from its own executable, not through \"dotnet\".";
     public static string PowerShellUsesSsh(int port) =>
-        $"PowerShell on Linux connects over SSH (port 22), not WinRM; port {port} is not used. The server needs PowerShell's SSH subsystem.";
+        $"PowerShell connects over SSH (port 22), not WinRM; port {port} is not used. The server needs PowerShell's SSH subsystem.";
     public static string LoginPrompt(string host) => $"Log in to {host}:";
     public static string VncPasswordPrompt(string host) => $"Enter the VNC password for {host}.";
-    public static string RdpSettingIgnored(string setting) => $"The RDP setting \"{setting}\" is not supported by xfreerdp and was left out.";
-    public static string RdpValueWithLineBreak(string option) => $"The value for {option} contains a line break, which xfreerdp cannot take.";
+    public static string RdpSettingIgnored(string setting) => $"The RDP setting \"{setting}\" is not supported by FreeRDP and was left out.";
+    public static string RdpValueWithLineBreak(string option) => $"The value for {option} contains a line break, which FreeRDP cannot take.";
     public static string CertificateNotRead(string host, string reason) =>
-        $"The certificate of {host} could not be read beforehand ({reason}); xfreerdp checks it itself.";
+        $"The certificate of {host} could not be read beforehand ({reason}); FreeRDP checks it itself.";
     public static string ExternalToolNotFound(string name) => $"There is no external tool named \"{name}\" (see Tools > External Tools).";
     public static string ExternalToolWithoutProgram(string name) => $"The external tool \"{name}\" has no program set.";
-    public static string RunElevatedIgnored(string name) => $"\"{name}\" is set to run elevated; on Linux it runs with your own rights.";
+    public static string RunElevatedIgnored(string name) => $"\"{name}\" is set to run elevated; it runs with your own rights here.";
     public static string WorkingDirectoryMissing(string directory) => $"The working directory {directory} does not exist; the tool runs in your home folder.";
     public static string RunningTool(string tool, string connection, string commandLine) => $"Running {tool} for {connection}: {commandLine}";
     public static string CouldNotLoadExternalTools(string path) => $"Could not load the external tools from {path}";

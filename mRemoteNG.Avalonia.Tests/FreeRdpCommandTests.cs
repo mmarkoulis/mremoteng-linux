@@ -15,6 +15,20 @@ public class FreeRdpCommandTests
     private static readonly LoginCredentials Login = new("admin", "CORP", "secret");
 
     [Test]
+    public void MacUsesSystemToolsAndOpensSdlOutsideTheTab()
+    {
+        SessionPrograms mac = SessionPrograms.ForMac();
+        Assert.That(mac.Ssh, Is.EqualTo("/usr/bin/ssh"));
+        Assert.That(mac.Browser, Is.EqualTo("/usr/bin/open"));
+        FreeRdpPlan plan = FreeRdpCommand.Build(Rdp(), InTab, Login, "deny", "/opt/homebrew/bin/" + mac.FreeRdp);
+        Assert.That(plan.OwnWindow, Is.True);
+        Assert.That(plan.Arguments, Has.None.StartsWith("/wm-class:"));
+        Assert.That(plan.Arguments, Has.None.StartsWith("/parent-window:"));
+        Assert.That(plan.Arguments, Does.Contain("/cert:deny").And.Contain("/dynamic-resolution"));
+        Assert.That(plan.ToString(), Does.Not.Contain("secret"));
+    }
+
+    [Test]
     public void TheSessionIsEmbeddedInTheTabAtItsSize()
     {
         FreeRdpPlan plan = Build(Rdp());

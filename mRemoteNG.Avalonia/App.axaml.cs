@@ -19,7 +19,9 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            AppPaths paths = AppPaths.FromEnvironment();
+            AppPaths paths = OperatingSystem.IsMacOS()
+                ? AppPaths.ForMac(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Path.GetTempPath())
+                : AppPaths.FromEnvironment();
             MessageLogFile log = new(CoreRuntime.MessageCollector, paths.LogFile);
             desktop.Exit += (_, _) => log.Dispose();
             AppSettingsStore settingsStore = new(paths.SettingsFile);

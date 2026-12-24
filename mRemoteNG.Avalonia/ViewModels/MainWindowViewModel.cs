@@ -46,7 +46,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _dispatch = dispatch;
         _files = new ConnectionFileService(settings);
         Messages = new MessagesViewModel(CoreRuntime.MessageCollector, dispatch);
-        launcher ??= new SessionLauncher(new SessionPrograms(), paths.RuntimeDirectory);
+        launcher ??= new SessionLauncher(OperatingSystem.IsMacOS() ? SessionPrograms.ForMac() : new SessionPrograms(),
+                                         paths.RuntimeDirectory);
         Tunnels = new SshTunnels(launcher.Programs, paths.RuntimeDirectory, dialogs, dispatch, () => _model?.GetRecursiveChildList() ?? []);
         Sessions = CreateSessions(launcher);
         _programs = new ProgramLauncher(launcher.Programs);

@@ -16,6 +16,15 @@ internal static class TerminalDevice
     /// <summary>The terminal's size; 80×24 when it cannot be read.</summary>
     public static WindowSize Size()
     {
+        // Let .NET handle Darwin's TIOCGWINSZ and the arm64 variadic ioctl ABI.
+        if (OperatingSystem.IsMacOS())
+        {
+            int columns = Console.WindowWidth, rows = Console.WindowHeight;
+            return columns > 0 && rows > 0
+                ? new WindowSize { Rows = (ushort)rows, Columns = (ushort)columns }
+                : new WindowSize { Rows = 24, Columns = 80 };
+        }
+
         WindowSize size = default;
         return ioctl(StandardOutput, GetWindowSize, ref size) == 0 && size.Columns > 0 && size.Rows > 0
             ? size

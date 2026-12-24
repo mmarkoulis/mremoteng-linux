@@ -66,10 +66,15 @@ public sealed class AskpassServer : IDisposable
         if (OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("The askpass helper needs Unix permissions on its socket.");
 
+        // Darwin's sockaddr_un has just 104 bytes including the terminator.
+        string name = $"askpass-{Convert.ToHexString(RandomNumberGenerator.GetBytes(8))}.sock";
+        if (OperatingSystem.IsMacOS() && Encoding.UTF8.GetByteCount(Path.Combine(directory, name)) >= 104)
+            directory = Path.Combine(Path.GetTempPath(), "mRemoteNG");
+
         Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
 
-        string socketPath = Path.Combine(directory, $"askpass-{Convert.ToHexString(RandomNumberGenerator.GetBytes(8))}.sock");
+        string socketPath = Path.Combine(directory, name);
         Socket listener = new(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         try
         {

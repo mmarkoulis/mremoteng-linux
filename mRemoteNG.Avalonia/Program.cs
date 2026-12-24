@@ -21,7 +21,7 @@ internal static class Program
 
         if (args.Contains("--version"))
         {
-            Console.WriteLine($"mRemoteNG for Linux {Version}");
+            Console.WriteLine($"mRemoteNG for {(OperatingSystem.IsMacOS() ? "macOS" : "Linux")} {Version}");
             return 0;
         }
 

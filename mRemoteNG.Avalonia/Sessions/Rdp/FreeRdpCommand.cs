@@ -63,7 +63,8 @@ internal static class FreeRdpCommand
             // Ask for credentials on the remote logon screen. FreeRDP's terminal prompt is invisible in a tab.
             arguments.Add("/p");
 
-        bool ownWindow = AddDisplay(connection, display, arguments);
+        bool sdl = Path.GetFileName(program) is "sdl-freerdp" or "sdl3-freerdp";
+        bool ownWindow = AddDisplay(connection, display, arguments, sdl);
         arguments.Add("/bpp:" + ((int)connection.Colors).ToString(CultureInfo.InvariantCulture));
         arguments.Add("/cert:" + certificate);
         AddSecurity(connection, arguments, warnings);
@@ -88,12 +89,13 @@ internal static class FreeRdpCommand
     }
 
     // Returns whether the session gets a window of its own.
-    private static bool AddDisplay(ConnectionInfo connection, RdpDisplay display, List<string> arguments)
+    private static bool AddDisplay(ConnectionInfo connection, RdpDisplay display, List<string> arguments, bool sdl)
     {
         bool fullScreen = connection.Resolution == RDPResolutions.Fullscreen;
-        if (fullScreen || display.ParentWindow is null)
+        if (sdl || fullScreen || display.ParentWindow is null)
         {
-            arguments.Add("/wm-class:" + WindowClass);
+            if (!sdl)
+                arguments.Add("/wm-class:" + WindowClass);
             arguments.Add("/title:" + connection.Name);
         }
         else
@@ -120,7 +122,7 @@ internal static class FreeRdpCommand
                 break;
         }
 
-        return display.ParentWindow is null;
+        return sdl || display.ParentWindow is null;
     }
 
     private static string Size(int width, int height) =>

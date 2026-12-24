@@ -1,0 +1,33 @@
+name: macOS Apple Silicon
+
+on:
+  push:
+    branches: [macos/arm64, linux/main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build Apple Silicon disk image
+        run: bash scripts/macos/build-dmg.sh
+      - name: Mount, start the desktop and run the test suites
+        run: bash scripts/macos/test-dmg.sh artifacts/*.dmg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mRemoteNG-${{ matrix.os }}-arm64
+          path: artifacts/*.dmg*
+          if-no-files-found: error

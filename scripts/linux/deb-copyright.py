@@ -94,7 +94,8 @@ def main(assets_file, rid, packages_dir, install_dir):
         sys.exit("Dependencies whose licence is not known to be compatible with GPL-2.0-only:\n  " + "\n  ".join(problems))
 
     print("Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/")
-    print("Upstream-Name: mRemoteNG for Linux")
+    mac = rid.startswith("osx-")
+    print("Upstream-Name: mRemoteNG for " + ("macOS" if mac else "Linux"))
     print("Source: https://github.com/telenavisiteam/mremoteng-linux")
     print()
     print("Files: *")
@@ -102,7 +103,8 @@ def main(assets_file, rid, packages_dir, install_dir):
     print("License: GPL-2")
     print()
     print(f"Files: {install_dir}/System.*.dll {install_dir}/Microsoft.*.dll {install_dir}/mscorlib.dll {install_dir}/netstandard.dll")
-    print(f" {install_dir}/WindowsBase.dll {install_dir}/lib*.so {install_dir}/createdump")
+    extension = "dylib" if mac else "so"
+    print(f" {install_dir}/WindowsBase.dll {install_dir}/lib*.{extension} {install_dir}/createdump")
     print("Copyright: .NET Foundation and Contributors")
     print("License: Expat")
     print("Comment: The .NET runtime, which includes third-party components listed in")
@@ -111,8 +113,11 @@ def main(assets_file, rid, packages_dir, install_dir):
     for stanza in stanzas:
         print(stanza)
     print("License: GPL-2")
-    print(" On Debian systems, the complete text of the GNU General Public License")
-    print(" version 2 can be found in /usr/share/common-licenses/GPL-2.")
+    if mac:
+        print(" See Contents/Resources/COPYING.txt.")
+    else:
+        print(" On Debian systems, the complete text of the GNU General Public License")
+        print(" version 2 can be found in /usr/share/common-licenses/GPL-2.")
     print()
     print("License: Expat")
     print(EXPAT)

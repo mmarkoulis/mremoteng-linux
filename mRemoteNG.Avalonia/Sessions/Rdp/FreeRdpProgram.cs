@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace mRemoteNG.Avalonia.Sessions.Rdp;
 
-/// <summary>Finds FreeRDP 3's X11 client, and explains what its exit codes mean.</summary>
+/// <summary>Finds FreeRDP 3's desktop client, and explains what its exit codes mean.</summary>
 internal static partial class FreeRdpProgram
 {
     /// <summary>
@@ -15,6 +15,10 @@ internal static partial class FreeRdpProgram
     /// <exception cref="SessionException">No FreeRDP 3 client is installed.</exception>
     public static string Locate(SessionPrograms programs, Func<string, int?>? majorVersion = null)
     {
+        if (programs.FreeRdp == "sdl-freerdp")
+            return programs.Find("sdl-freerdp") ?? programs.Find("sdl3-freerdp")
+                   ?? throw new SessionException("RDP needs the FreeRDP 3 SDL client. Install it with: brew install freerdp");
+
         if (programs.Find(programs.FreeRdp) is { } freeRdp3)
             return freeRdp3;
         if (programs.Find("xfreerdp") is { } freeRdp && (majorVersion ?? MajorVersion)(freeRdp) >= 3)
@@ -64,7 +68,7 @@ internal static partial class FreeRdpProgram
         DisconnectedByUser => "The session was disconnected from the remote computer.",
         >= 16 and <= 26 => "The server's Remote Desktop licensing refused the connection.",
         >= 32 and <= 127 => "The connection failed with a Remote Desktop protocol error.",
-        128 => "xfreerdp did not accept its options.",
+        128 => "FreeRDP did not accept its options.",
         131 or 137 or 141 or 147 => "Could not connect to the computer.",
         132 or 134 or 154 => "The logon failed: check the user name, domain and password.",
         133 => "The security negotiation failed; try changing \"Use CredSSP\" or the authentication level.",

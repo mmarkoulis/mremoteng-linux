@@ -99,7 +99,7 @@ public partial class SessionView : UserControl, ITerminalHost
     // The terminal fits its rows and columns to the new size and tells the program.
     private void OnPreviewPointerWheelChanged(object? sender, PointerWheelEventArgs e)
     {
-        if (e.KeyModifiers != KeyModifiers.Control)
+        if (e.KeyModifiers != KeyModifiers.Control && !(OperatingSystem.IsMacOS() && e.KeyModifiers == KeyModifiers.Meta))
             return;
 
         e.Handled = true;
@@ -113,7 +113,8 @@ public partial class SessionView : UserControl, ITerminalHost
 
     private async void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers != (KeyModifiers.Control | KeyModifiers.Shift))
+        if (e.KeyModifiers != (KeyModifiers.Control | KeyModifiers.Shift) &&
+            !(OperatingSystem.IsMacOS() && e.KeyModifiers == KeyModifiers.Meta))
             return;
 
         switch (e.Key)
