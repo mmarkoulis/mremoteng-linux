@@ -19,6 +19,7 @@ fi
 cd "$profile"
 "$image" --appimage-extract > /dev/null
 test -s squashfs-root/usr/share/doc/mremoteng/COPYING.txt
+grep -Fq 'GNU LESSER GENERAL PUBLIC LICENSE' squashfs-root/usr/share/doc/mremoteng/AppImage-notices.txt
 gzip -t squashfs-root/usr/share/doc/mremoteng/ThirdPartyNotices.txt.gz
 status=0
 timeout 15s xvfb-run -a ./squashfs-root/AppRun || status=$?

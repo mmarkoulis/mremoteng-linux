@@ -33,7 +33,8 @@ ln -s usr/bin/mremoteng "$app/AppRun"
 ln -s "usr/share/applications/$id.desktop" "$app/$id.desktop"
 ln -s "usr/share/icons/hicolor/256x256/apps/$id.png" "$app/$id.png"
 ln -s "$id.png" "$app/.DirIcon"
-cp "$(dirname "$0")/../../COPYING.txt" "$app/usr/share/doc/mremoteng/"
+repo="$(cd "$(dirname "$0")/../.." && pwd)"
+cp "$repo/COPYING.txt" "$repo/packaging/linux/AppImage-notices.txt" "$app/usr/share/doc/mremoteng/"
 
 mksquashfs "$app" "$stage/image" -noappend -all-root -comp zstd -no-progress -quiet
 out="$(dirname "$deb")/mRemoteNG-$version-$arch.AppImage"
