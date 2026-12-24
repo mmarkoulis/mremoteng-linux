@@ -44,8 +44,7 @@ jobs:
             --filter 'FullyQualifiedName=mRemoteNG.Avalonia.Tests.FreeRdpCommandTests.HomebrewSdlStartsAnRdpHandshakeWithTheAppsOptions' \
             --logger "console;verbosity=normal"
       - uses: actions/upload-artifact@v7
-        if: runner.arch == 'ARM64'
         with:
-          name: mRemoteNG-${{ matrix.os }}-arm64
+          name: mRemoteNG-${{ matrix.os }}-arm64${{ runner.arch == 'X64' && '-package-only' || '' }}
           path: artifacts/
           if-no-files-found: error

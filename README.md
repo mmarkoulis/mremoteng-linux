@@ -330,6 +330,10 @@ The [Mac workflow](.github/workflows/macos.yml) builds and tests on macOS 15 and
 script verifies and compiles the pinned Porta.Pty native source for macOS 15. A plain `dotnet publish`
 uses the upstream library built for macOS 26.
 
+An Intel Mac can cross-build the same ARM64 target. Append `--package-only` to the test command
+to verify the disk image, signatures and architecture on Intel. CI artifacts marked `package-only`
+have not been launched on Apple Silicon. Use a native build for releases.
+
 To build the Debian package:
 
 ```bash
