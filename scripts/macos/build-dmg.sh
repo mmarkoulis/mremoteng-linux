@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Modified by telenavisiteam on 2026-12-24.
-# On an Apple Silicon Mac with .NET 10, Python 3 and the Xcode command line tools.
+# On macOS with .NET 10, Python 3 and the Xcode command line tools. Always targets Apple Silicon.
 set -euo pipefail
-[[ "$(uname -sm)" == "Darwin arm64" ]] || { echo "Requires macOS on Apple Silicon" >&2; exit 1; }
+[[ "$(uname -s)" == Darwin ]] || { echo "Requires macOS" >&2; exit 1; }
 cd "$(dirname "$0")/../.."
 out="${1:-$PWD/artifacts}"
 mkdir -p "$out"
@@ -56,7 +56,9 @@ for file in "$bin"/*.dylib "$bin/createdump" "$bin/mRemoteNG.Avalonia"; do
 done
 codesign --force --sign - "$app"
 codesign --verify --strict --deep --verbose "$app"
-"$bin/mRemoteNG.Avalonia" --version | grep -Fx "mRemoteNG for macOS $version"
+if [[ "$(uname -m)" == arm64 ]]; then
+    "$bin/mRemoteNG.Avalonia" --version | grep -Fx "mRemoteNG for macOS $version"
+fi
 ln -s /Applications "$stage/image/Applications"
 dmg="mRemoteNG-$version-arm64.dmg"
 hdiutil create -ov -volname mRemoteNG -srcfolder "$stage/image" -format UDZO "$out/$dmg"

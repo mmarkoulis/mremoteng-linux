@@ -14,10 +14,15 @@ hdiutil detach "$work/disk"
 codesign --verify --deep --strict --verbose "$app"
 bin="$app/Contents/MacOS"
 xcrun vtool -show-build "$bin/libporta_pty.dylib" | grep -E 'minos 15\.0'
-"$bin/mRemoteNG.Avalonia" --version
-"$bin/mRemoteNG.Avalonia" --license | grep -F 'Version 2, June 1991'
+lipo "$bin/mRemoteNG.Avalonia" -verify_arch arm64
 cmp COPYING.txt "$app/Contents/Resources/COPYING.txt"
 grep -Fq 'Porta.Pty/' "$app/Contents/Resources/ThirdPartyNotices.txt"
+if [[ ${2:-} == --package-only ]]; then
+    echo "Verified the ARM64 disk image and signatures; execution requires Apple Silicon."
+    exit 0
+fi
+"$bin/mRemoteNG.Avalonia" --version
+"$bin/mRemoteNG.Avalonia" --license | grep -F 'Version 2, June 1991'
 mkdir "$work/home"
 HOME="$work/home" "$bin/mRemoteNG.Avalonia" &
 pid=$!
