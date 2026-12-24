@@ -26,6 +26,16 @@ jobs:
         run: bash scripts/macos/build-dmg.sh
       - name: Mount, start the desktop and run the test suites
         run: bash scripts/macos/test-dmg.sh artifacts/*.dmg
+      - name: Check the Homebrew SDL client against a local RDP listener
+        if: matrix.os == 'macos-26'
+        env:
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: |
+          brew install freerdp
+          ls -l "$(brew --prefix freerdp)/bin/"
+          dotnet test mRemoteNG.Avalonia.Tests -c Release --no-build \
+            --filter 'FullyQualifiedName=mRemoteNG.Avalonia.Tests.FreeRdpCommandTests.HomebrewSdlStartsAnRdpHandshakeWithTheAppsOptions' \
+            --logger "console;verbosity=normal"
       - uses: actions/upload-artifact@v7
         with:
           name: mRemoteNG-${{ matrix.os }}-arm64

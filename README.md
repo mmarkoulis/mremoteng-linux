@@ -2,10 +2,10 @@
   <img width="96" src="packaging/linux/icons/128.png" alt="">
 </p>
 
-<h1 align="center">mRemoteNG for Linux</h1>
+<h1 align="center">mRemoteNG for Linux and macOS</h1>
 
 <p align="center">
-  A Linux port of <a href="https://github.com/mRemoteNG/mRemoteNG">mRemoteNG</a>, the open source, multi-protocol,
+  A port of <a href="https://github.com/mRemoteNG/mRemoteNG">mRemoteNG</a>, the open source, multi-protocol,
   tabbed remote connections manager.
 </p>
 
@@ -22,11 +22,13 @@
 [Download the x86-64 Linux beta](https://github.com/telenavisiteam/mremoteng-linux/releases/tag/v0.1.2)
 as a Debian package, Fedora RPM or portable AppImage. All three include .NET 10.
 
+[Apple Silicon beta](#macos-apple-silicon) · macOS 15 or later · self-contained ARM64 DMG.
+
 ## What it is
 
-[mRemoteNG](https://mremoteng.org) is a Windows application. This fork adds a native Linux app, built with
+[mRemoteNG](https://mremoteng.org) is a Windows application. This fork adds a Linux and macOS app, built with
 [Avalonia](https://avaloniaui.net) and .NET 10, that opens the same connection files (`confCons.xml`), encrypted
-passwords included. A team can keep one connection file and use it from Windows mRemoteNG and from Linux.
+passwords included. A team can keep one connection file and use it across Windows, Linux and macOS.
 
 The x86-64 packages target Ubuntu 24.04 and Fedora 44. The Debian and AppImage builds also support arm64.
 
@@ -189,9 +191,29 @@ These two protocols are new in this fork; Windows mRemoteNG does not have them.
 - **SPICE:** a Proxmox VE console cannot go through an SSH tunnel (it uses Proxmox's SPICE proxy on port 3128), and
   QEMU's SPICE port with TLS is not supported.
 - The app is in English only and has no Help or About window yet.
-- The desktop and embedded RDP sessions use X11. On Wayland, enable XWayland.
+- On Linux the desktop and embedded RDP sessions use X11. On Wayland, enable XWayland.
 
 ## Install
+
+### macOS (Apple Silicon)
+
+Requires macOS 15 Sequoia or later on an M-series Mac. The DMG includes .NET 10. SSH uses Apple's
+OpenSSH, VNC and file transfers run inside the app, and RDP opens in a separate FreeRDP SDL window.
+You can disconnect or reconnect RDP from its tab. No XQuartz or Rosetta installation is required.
+
+1. Download `mRemoteNG-0.1.3-arm64.dmg` and its `.sha256` file from the
+   [Mac beta release](https://github.com/telenavisiteam/mremoteng-linux/releases/tag/macos-0.1.3-beta.1).
+2. In your downloads folder, run `shasum -a 256 -c mRemoteNG-0.1.3-arm64.dmg.sha256`. Confirm it reports `OK`.
+3. Open the DMG and drag **mRemoteNG** to **Applications**.
+4. This beta is ad hoc signed and has no Apple notarization. Gatekeeper may block the first launch.
+   If you trust the download, follow [Apple's instructions for opening an unverified app](https://support.apple.com/en-us/102445)
+   in **System Settings → Privacy & Security**. Leave system-wide security settings enabled.
+5. For RDP, install [Homebrew](https://brew.sh/) and run `brew install freerdp`. The app checks `/opt/homebrew/bin`
+   even when launched from Finder. Allow local network access when connecting to LAN hosts.
+
+Use **⌘O** to open a copy of your connection file. In terminal tabs, **⌘C** copies, **⌘V** pastes,
+**⌘W** closes the tab, and **Control-C** goes to the remote program. Linux-specific external tool paths
+may need updating. Credentials use the existing connection file format; there is no Keychain integration.
 
 ### Debian or Ubuntu
 
@@ -266,6 +288,12 @@ The Linux app writes connection files that Windows mRemoteNG can open.
 
 ## Where files are kept
 
+On macOS, `confCons.xml`, `settings.json` and `extApps.xml` default to `~/Library/Application Support/mRemoteNG/`.
+The log is `~/Library/Logs/mRemoteNG/mRemoteNG.log`. Backups and `.linux.json` companion files stay next
+to the connection file on both platforms. Keep them together when moving your profile.
+
+On Linux:
+
 | What | Where |
 |---|---|
 | Connection file | `~/.local/share/mRemoteNG/confCons.xml`. You can open another one with File > Open. |
@@ -289,6 +317,17 @@ dotnet run --project mRemoteNG.Avalonia
 
 [mRemoteNG.Linux.slnf](mRemoteNG.Linux.slnf) contains only the projects that build on Linux. The full
 `mRemoteNG.sln` also contains the Windows app, which needs Windows and Visual Studio to build.
+
+To build and test the Mac DMG on Apple Silicon with Python 3 and the Xcode command line tools:
+
+```bash
+bash scripts/macos/build-dmg.sh
+bash scripts/macos/test-dmg.sh artifacts/mRemoteNG-0.1.3-arm64.dmg
+```
+
+The [Mac workflow](.github/workflows/macos.yml) builds and tests on macOS 15 and 26. The packaging
+script verifies and compiles the pinned Porta.Pty native source for macOS 15. A plain `dotnet publish`
+uses the upstream library built for macOS 26.
 
 To build the Debian package:
 
@@ -341,12 +380,12 @@ AppImages and RPMs are built separately using the commands above.
 | Project | What it is |
 |---|---|
 | `mRemoteNG.Core` | The platform-neutral parts of mRemoteNG (connections, files, encryption, importers), moved out of the Windows app. Both apps use it. |
-| `mRemoteNG.Avalonia` | The Linux app. |
+| `mRemoteNG.Avalonia` | The Linux and macOS app. |
 | `mRemoteNG.FileTransfer` | The SFTP and FTP/FTPS engine. |
 | `mRemoteNG.Vnc` | The VNC client (with Apple Remote Desktop logins) behind the VNC tabs. |
 | `*.Tests` | Tests for the projects above. |
 | `mRemoteNG` | The Windows app, as in mRemoteNG, except that it uses `mRemoteNG.Core`. |
-| `packaging/`, `scripts/linux/` | Debian, AppImage and RPM builds. |
+| `packaging/`, `scripts/linux/`, `scripts/macos/` | Debian, AppImage, RPM and DMG builds. |
 
 Other notes:
 
@@ -357,9 +396,9 @@ Other notes:
 
 ## License
 
-mRemoteNG for Linux is licensed under the GNU General Public License, version 2, the same license as mRemoteNG.
+This fork is licensed under the GNU General Public License, version 2, the same license as mRemoteNG.
 See [COPYING.txt](COPYING.txt). The licenses of the bundled libraries are listed in the package's
-`/usr/share/doc/mremoteng/copyright`.
+`/usr/share/doc/mremoteng/copyright` or in `Contents/Resources/ThirdPartyNotices.txt` in the Mac app.
 
 The mRemoteNG name and logo are those of the mRemoteNG project. This fork uses them only to say what it is a port
 of.

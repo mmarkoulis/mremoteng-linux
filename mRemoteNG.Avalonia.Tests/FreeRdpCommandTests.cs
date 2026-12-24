@@ -1,8 +1,10 @@
+using System.Net;
+using System.Net.Sockets;
 using mRemoteNG.Avalonia.Services;
 using mRemoteNG.Avalonia.Sessions;
 using mRemoteNG.Avalonia.Sessions.Rdp;
 using mRemoteNG.Connection;
-using mRemoteNG.Connection.Protocol;
+using ProtocolType = mRemoteNG.Connection.Protocol.ProtocolType;
 using mRemoteNG.Connection.Protocol.RDP;
 using NUnit.Framework;
 
@@ -26,6 +28,37 @@ public class FreeRdpCommandTests
         Assert.That(plan.Arguments, Has.None.StartsWith("/parent-window:"));
         Assert.That(plan.Arguments, Does.Contain("/cert:deny").And.Contain("/dynamic-resolution"));
         Assert.That(plan.ToString(), Does.Not.Contain("secret"));
+    }
+
+    [Test]
+    public void MacRequiresSdlEvenWhenOnlyTheX11ClientIsInstalled()
+    {
+        SessionPrograms programs = new()
+        {
+            FreeRdp = SessionPrograms.ForMac().FreeRdp,
+            Find = name => name == "xfreerdp" ? "/opt/homebrew/bin/xfreerdp" : null
+        };
+        Assert.That(Assert.Throws<SessionException>(() => FreeRdpProgram.Locate(programs, _ => 3))!.Message,
+                    Does.Contain("brew install freerdp"));
+    }
+
+    [Test, Explicit("Requires Homebrew FreeRDP and a macOS desktop")]
+    public async Task HomebrewSdlStartsAnRdpHandshakeWithTheAppsOptions()
+    {
+        using TcpListener server = new(IPAddress.Loopback, 0);
+        server.Start();
+        ConnectionInfo connection = Rdp();
+        connection.Hostname = "127.0.0.1";
+        connection.Port = ((IPEndPoint)server.LocalEndpoint).Port;
+        string program = FreeRdpProgram.Locate(SessionPrograms.ForMac());
+        var plan = FreeRdpCommand.Build(connection, InTab with { ParentWindow = null }, Login, "deny", program);
+        using FreeRdpProcess process = FreeRdpProcess.Start(plan);
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
+        using TcpClient client = await server.AcceptTcpClientAsync(timeout.Token);
+        byte[] header = new byte[7];
+        await client.GetStream().ReadExactlyAsync(header, timeout.Token);
+        Assert.That(header[0], Is.EqualTo(3), "TPKT version");
+        Assert.That(header[5], Is.EqualTo(0xe0), "X.224 connection request");
     }
 
     [Test]
