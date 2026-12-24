@@ -21,4 +21,5 @@ Description: remote connections manager (community Linux port of mRemoteNG)
  a team can share one file, including its encrypted passwords. SSH uses
  OpenSSH, so ssh_config, keys, the agent and known_hosts apply.
  .
- This is a community port; it is not made by the mRemoteNG project.
+  Modified by telenavisiteam on 2026-12-24. This community port is
+  distributed under GPL version 2 without warranty.

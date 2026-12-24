@@ -1,4 +1,5 @@
-﻿using System;
+﻿// Modified by telenavisiteam on 2026-12-24.
+using System;
 using System.Security;
 using mRemoteNG.Security;
 using mRemoteNG.Security.Authentication;

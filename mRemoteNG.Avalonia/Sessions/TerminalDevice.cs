@@ -1,3 +1,4 @@
+// Modified by telenavisiteam on 2026-12-24.
 using System.Runtime.InteropServices;
 
 namespace mRemoteNG.Avalonia.Sessions;

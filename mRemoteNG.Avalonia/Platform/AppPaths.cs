@@ -1,3 +1,4 @@
+// Modified by telenavisiteam on 2026-12-24.
 namespace mRemoteNG.Avalonia.Platform;
 
 /// <summary>Application directories: XDG on Linux, the user's Library on macOS.</summary>

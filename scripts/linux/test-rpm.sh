@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by telenavisiteam on 2026-12-24.
 # Run as root inside a disposable Fedora container. Installs and removes mremoteng.
 set -euo pipefail
 
@@ -6,6 +7,8 @@ rpm_file="$(realpath "$1")"
 version="$(rpm -qp --qf '%{VERSION}' "$rpm_file")"
 dnf -y --setopt=install_weak_deps=False install "$rpm_file" xorg-x11-server-Xvfb dejavu-sans-fonts
 rpm -V mremoteng
+test -s /usr/share/licenses/mremoteng/COPYING.txt
+test -s /usr/share/licenses/mremoteng/ThirdPartyNotices.txt.gz
 test "$(mremoteng --version)" = "mRemoteNG for Linux $version"
 
 profile="$(mktemp -d)"

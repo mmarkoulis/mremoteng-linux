@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by telenavisiteam on 2026-12-24.
 """Writes the Debian copyright file (DEP-5) of the mRemoteNG for Linux package.
 
 Every NuGet package that ends up in the package is listed with its own licence, read from its nuspec. A licence
@@ -15,7 +16,7 @@ import re
 import sys
 
 # SPDX expressions that may be shipped with GPL-2.0-only code, and their DEP-5 names.
-COMPATIBLE = {"MIT": "Expat", "BSD-2-Clause": "BSD-2-clause", "BSD-3-Clause": "BSD-3-clause", "Zlib": "Zlib"}
+COMPATIBLE = {"MIT": "Expat"}  # Each accepted expression must have its full text below.
 
 # Packages whose nuspec points to a licence file instead of an SPDX expression, checked by hand.
 LICENSE_FILES = {"Unicode.net": "MIT"}
@@ -99,8 +100,12 @@ def main(assets_file, rid, packages_dir, install_dir):
     print("Source: https://github.com/telenavisiteam/mremoteng-linux")
     print()
     print("Files: *")
-    print("Copyright: 2007-2026 The mRemoteNG project and contributors")
+    print("Copyright: 2007-2009 Felix Deimel, 2010-2013 Riley McArdle,")
+    print(" 2007-2026 The mRemoteNG project and contributors")
     print("License: GPL-2")
+    print("Comment: Modified by telenavisiteam on 2026-12-24. Distributed without warranty.")
+    print(" Run the executable with --license for the full terms and fork notice.")
+    print(" Source and build scripts: https://github.com/telenavisiteam/mremoteng-linux/releases")
     print()
     print(f"Files: {install_dir}/System.*.dll {install_dir}/Microsoft.*.dll {install_dir}/mscorlib.dll {install_dir}/netstandard.dll")
     extension = "dylib" if mac else "so"

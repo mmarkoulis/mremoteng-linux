@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by telenavisiteam on 2026-12-24.
 # Exercise the signed payload after a Finder-style copy, including paths with spaces.
 set -euo pipefail
 dmg="${1:?usage: test-dmg.sh path-to-dmg}"
@@ -14,6 +15,9 @@ codesign --verify --deep --strict --verbose "$app"
 bin="$app/Contents/MacOS"
 xcrun vtool -show-build "$bin/libporta_pty.dylib" | grep -E 'minos 15\.0'
 "$bin/mRemoteNG.Avalonia" --version
+"$bin/mRemoteNG.Avalonia" --license | grep -F 'Version 2, June 1991'
+cmp COPYING.txt "$app/Contents/Resources/COPYING.txt"
+grep -Fq 'Porta.Pty/' "$app/Contents/Resources/ThirdPartyNotices.txt"
 mkdir "$work/home"
 HOME="$work/home" "$bin/mRemoteNG.Avalonia" &
 pid=$!

@@ -1,3 +1,4 @@
+// Modified by telenavisiteam on 2026-12-24.
 using System.Reflection;
 using Avalonia;
 using mRemoteNG.App;
@@ -18,6 +19,16 @@ internal static class Program
             return RawTcpRelay.Run(args);
         if (RloginRelay.IsRequested(args))
             return RloginRelay.Run(args);
+
+        if (args is ["--license"])
+        {
+            foreach (string resource in new[] { "NOTICE.md", "COPYING.txt" })
+            {
+                using StreamReader reader = new(typeof(Program).Assembly.GetManifestResourceStream(resource)!);
+                Console.WriteLine(reader.ReadToEnd());
+            }
+            return 0;
+        }
 
         if (args.Contains("--version"))
         {

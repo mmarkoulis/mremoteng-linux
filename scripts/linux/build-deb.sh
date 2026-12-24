@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by telenavisiteam on 2026-12-24.
 # Builds the mRemoteNG for Linux Debian package: a self-contained .NET build (Debian ships no .NET) in
 # /usr/lib/mremoteng, started as /usr/bin/mremoteng, with desktop entry, icons and AppStream metadata.
 #
@@ -29,7 +30,8 @@ packaging="$repo/packaging"
 id=io.github.keithmarex.mremoteng
 
 version="$(dotnet msbuild "$project" -getProperty:Version)"
-maintainer="${DEB_MAINTAINER:-$(git -C "$repo" log -1 --format='%an <%ae>')}"
+maintainer="${DEB_MAINTAINER:-$(git -C "$repo" log -1 --format='%an <%ae>' 2>/dev/null || true)}"
+maintainer="${maintainer:-telenavisiteam <77585713+mmarkoulis@users.noreply.github.com>}"
 maintainer_sed="$(printf '%s' "$maintainer" | sed 's/[|&\\]/\\&/g')"
 
 # A release is described in the changelog and the AppStream metadata before it is built.
@@ -64,6 +66,10 @@ cp "$packaging/debian/lintian-overrides" "$stage/usr/share/lintian/overrides/mre
 # Right after the publish: the restore it did is the one that lists the bundled packages.
 python3 "$repo/scripts/linux/deb-copyright.py" "$repo/mRemoteNG.Avalonia/obj/project.assets.json" "$rid" \
     "${NUGET_PACKAGES:-$HOME/.nuget/packages}" usr/lib/mremoteng > "$doc/copyright"
+cp "$repo/NOTICE.md" "$doc/"
+gzip -9n < "$repo/CREDITS.md" > "$doc/CREDITS.md.gz"
+python3 "$repo/scripts/third-party.py" "$app/mRemoteNG.Avalonia.deps.json" \
+    "${NUGET_PACKAGES:-$HOME/.nuget/packages}" | gzip -9n > "$doc/ThirdPartyNotices.txt.gz"
 sed "s|@MAINTAINER@|$maintainer_sed|" "$packaging/debian/changelog.in" | gzip -9n > "$doc/changelog.gz"
 
 # Debian permissions: directories and executables 0755, everything else (shared libraries too) 0644.

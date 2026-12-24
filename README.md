@@ -1,3 +1,4 @@
+<!-- Modified by telenavisiteam on 2026-12-24. -->
 <p align="center">
   <img width="96" src="packaging/linux/icons/128.png" alt="">
 </p>
@@ -351,7 +352,7 @@ bash scripts/linux/test-appimage.sh artifacts/mRemoteNG-0.1.2-x86_64.AppImage  #
 For arm64, use the `arm64` Debian package and `runtime-aarch64`. The continuous runtime URL changes
 over time. A checksum mismatch requires verifying the new upstream release before updating the pin.
 
-To build the Fedora RPM, place the verified amd64 `.deb` in `artifacts/`. The spec reuses its
+To build the Fedora RPM, place the freshly built amd64 `.deb` in `artifacts/`. The spec reuses its
 self-contained application and desktop files. From the repository root on Fedora x86-64:
 
 ```bash
@@ -372,8 +373,16 @@ docker run --rm -v "$PWD:/work:ro" -w /work fedora:44 bash scripts/linux/test-rp
 To test the package, run [scripts/linux/test-deb.sh](scripts/linux/test-deb.sh) as root in a clean Debian or
 Ubuntu container. It installs the package, starts the app on a virtual X server and removes it again.
 
-The [Linux release workflow](.github/workflows/linux-release.yml) covers Debian packaging.
-AppImages and RPMs are built separately using the commands above.
+The [Linux release workflow](.github/workflows/linux-release.yml) stages a draft with the Debian packages,
+source, license and notices. AppImages and RPMs are built separately using the commands above.
+
+Before publishing any binaries, check out their exact commit, run
+`bash scripts/source-archive.sh artifacts/mRemoteNG-source.tar.gz`, extract it and test the build.
+Check the modified files for dated notices. Compare the published `.deps.json` to the dependency
+sources and notices, including the bundled runtime and native libraries. Include the AppImage
+runtime source, its build scripts, libfuse source and license when distributing an AppImage.
+Attach the matching source archives, build recipes, notices and checksums to the **same release**.
+Verify anonymous downloads and keep those sources available as long as the binaries are offered.
 
 ## How this fork is organised
 
@@ -396,9 +405,20 @@ Other notes:
 
 ## License
 
-This fork is licensed under the GNU General Public License, version 2, the same license as mRemoteNG.
-See [COPYING.txt](COPYING.txt). The licenses of the bundled libraries are listed in the package's
-`/usr/share/doc/mremoteng/copyright` or in `Contents/Resources/ThirdPartyNotices.txt` in the Mac app.
+This modified fork is free software under the **[GNU GPL version 2 only](COPYING.txt)**,
+distributed **without warranty**. See [NOTICE.md](NOTICE.md) for attribution and changes
+and [CREDITS.md](CREDITS.md) for the original contributors and third-party credits.
+
+Download the matching source and notices from the same
+[release page](https://github.com/telenavisiteam/mremoteng-linux/releases) as the binaries.
+For Linux v0.1.2 the [application and Debian/AppImage scripts](https://github.com/telenavisiteam/mremoteng-linux/tree/3a358572320adc0f0b8e3adf33eb1b22ae857e92)
+and [RPM recipe and instructions](https://github.com/telenavisiteam/mremoteng-linux/tree/8432876be40019707e82e80d8190537e7306e59c)
+are in separate commits. The RPM reuses the Debian application payload.
+
+For new builds, `mremoteng --license` prints the license and fork notice. See
+`/usr/share/doc/mremoteng/` on Debian, `/usr/share/licenses/mremoteng/` on Fedora,
+or `usr/share/doc/mremoteng/` inside the AppImage for package notices.
+On macOS, use **Show Package Contents** on the app and open `Contents/Resources/`.
 
 The mRemoteNG name and logo are those of the mRemoteNG project. This fork uses them only to say what it is a port
 of.

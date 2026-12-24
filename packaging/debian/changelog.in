@@ -1,5 +1,6 @@
 mremoteng (0.1.2) unstable; urgency=medium
 
+  * Modified by telenavisiteam on 2026-12-24.
   * Add a portable AppImage build for Linux.
   * Explain how to migrate Windows DPAPI-protected connection files.
   * Restrict new connection files and sidecars to their owner.
