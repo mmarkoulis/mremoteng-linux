@@ -44,9 +44,15 @@ for size in 16 32 128 256 512; do
     done
 done
 iconutil -c icns "$stage/mRemoteNG.iconset" -o "$resources/mRemoteNG.icns"
+# .NET 10.0.16's arm64 GC signature has mismatched timestamps (dotnet/dotnet#11831).
+# Replacing it in place fails, so remove it from the staged copy before signing.
+if grep -Fq '"runtimepack.Microsoft.NETCore.App.Runtime.osx-arm64/10.0.16"' "$bin/mRemoteNG.Avalonia.deps.json"; then
+    codesign --remove-signature "$bin/libclrgc.dylib"
+fi
 for file in "$bin"/*.dylib "$bin/createdump" "$bin/mRemoteNG.Avalonia"; do
     lipo "$file" -verify_arch arm64
     codesign --force --sign - "$file"
+    codesign --verify --strict "$file"
 done
 codesign --force --sign - "$app"
 codesign --verify --strict --deep --verbose "$app"
