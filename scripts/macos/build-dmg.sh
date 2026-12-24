@@ -15,17 +15,21 @@ resources="$app/Contents/Resources"
 mkdir -p "$resources" "$stage/mRemoteNG.iconset"
 project=mRemoteNG.Avalonia/mRemoteNG.Avalonia.csproj
 version="$(dotnet msbuild "$project" -p:RuntimeIdentifier=osx-arm64 -getProperty:Version)"
-dotnet publish "$project" -c Release -r osx-arm64 --self-contained -o "$bin" -p:DebugType=None
+# Contents/MacOS must contain signable Mach-O code. Bundle managed DLLs and satellite assemblies.
+dotnet publish "$project" -c Release -r osx-arm64 --self-contained -o "$bin" \
+    -p:PublishSingleFile=true -p:DebugType=None
 sed "s/@VERSION@/$version/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
 cp COPYING.txt CREDITS.md NOTICE.md "$resources/"
+deps="$resources/mRemoteNG.Avalonia.deps.json"
+cp mRemoteNG.Avalonia/obj/Release/net10.0/osx-arm64/mRemoteNG.Avalonia.deps.json "$deps"
 python3 scripts/linux/deb-copyright.py mRemoteNG.Avalonia/obj/project.assets.json osx-arm64 \
     "${NUGET_PACKAGES:-$HOME/.nuget/packages}" Contents/MacOS > "$resources/ThirdPartyNotices.txt"
-python3 scripts/third-party.py "$bin/mRemoteNG.Avalonia.deps.json" \
+python3 scripts/third-party.py "$deps" \
     "${NUGET_PACKAGES:-$HOME/.nuget/packages}" >> "$resources/ThirdPartyNotices.txt"
 
 # The 2.2.3 NuGet dylib targets macOS 26. Build the exact same shim for Sequoia.
-grep -q '"Porta.Pty/2.2.3"' "$bin/mRemoteNG.Avalonia.deps.json"
+grep -q '"Porta.Pty/2.2.3"' "$deps"
 curl -fsSL --retry 3 -o "$stage/porta_pty.c" \
     https://raw.githubusercontent.com/tomlm/Porta.Pty/0186b604bf40161f199823fe5cdb2dfa02c37bea/src/Porta.Pty.Native/porta_pty.c
 echo "3c17cd848db1602c2d39070a0b9f9855c4f97b06346fed29a91c02c6f5f47a8f  $stage/porta_pty.c" | shasum -a 256 -c -
@@ -44,16 +48,12 @@ for size in 16 32 128 256 512; do
     done
 done
 iconutil -c icns "$stage/mRemoteNG.iconset" -o "$resources/mRemoteNG.icns"
-# .NET 10.0.16's arm64 GC signature has mismatched timestamps (dotnet/dotnet#11831).
-# Replacing it in place fails, so remove it from the staged copy before signing.
-if grep -Fq '"runtimepack.Microsoft.NETCore.App.Runtime.osx-arm64/10.0.16"' "$bin/mRemoteNG.Avalonia.deps.json"; then
-    codesign --remove-signature "$bin/libclrgc.dylib"
-fi
-for file in "$bin"/*.dylib "$bin/createdump" "$bin/mRemoteNG.Avalonia"; do
+for file in "$bin"/*.dylib; do
     lipo "$file" -verify_arch arm64
     codesign --force --sign - "$file"
     codesign --verify --strict "$file"
 done
+lipo "$bin/mRemoteNG.Avalonia" -verify_arch arm64
 codesign --force --sign - "$app"
 codesign --verify --strict --deep --verbose "$app"
 if [[ "$(uname -m)" == arm64 ]]; then

@@ -15,6 +15,8 @@ codesign --verify --deep --strict --verbose "$app"
 bin="$app/Contents/MacOS"
 xcrun vtool -show-build "$bin/libporta_pty.dylib" | grep -E 'minos 15\.0'
 lipo "$bin/mRemoteNG.Avalonia" -verify_arch arm64
+test -z "$(find "$bin" -name '*.dll')"
+grep -Fq '"Porta.Pty/2.2.3"' "$app/Contents/Resources/mRemoteNG.Avalonia.deps.json"
 cmp COPYING.txt "$app/Contents/Resources/COPYING.txt"
 grep -Fq 'Porta.Pty/' "$app/Contents/Resources/ThirdPartyNotices.txt"
 if [[ ${2:-} == --package-only ]]; then

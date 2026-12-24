@@ -106,10 +106,12 @@ def main(assets_file, rid, packages_dir, install_dir):
     print("Comment: Modified by telenavisiteam on 2026-12-24. Distributed without warranty.")
     print(" Run the executable with --license for the full terms and fork notice.")
     print(" Source and build scripts: https://github.com/telenavisiteam/mremoteng-linux/releases")
+    if mac:
+        print(" Managed DLL paths below refer to components bundled inside mRemoteNG.Avalonia.")
     print()
     print(f"Files: {install_dir}/System.*.dll {install_dir}/Microsoft.*.dll {install_dir}/mscorlib.dll {install_dir}/netstandard.dll")
-    extension = "dylib" if mac else "so"
-    print(f" {install_dir}/WindowsBase.dll {install_dir}/lib*.{extension} {install_dir}/createdump")
+    if not mac:
+        print(f" {install_dir}/WindowsBase.dll {install_dir}/lib*.so {install_dir}/createdump")
     print("Copyright: .NET Foundation and Contributors")
     print("License: Expat")
     print("Comment: The .NET runtime, which includes third-party components listed in")
