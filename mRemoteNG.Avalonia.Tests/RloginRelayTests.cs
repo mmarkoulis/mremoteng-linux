@@ -1,3 +1,4 @@
+// Modified by telenavisiteam on 2026-12-24.
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO.Pipes;
@@ -50,8 +51,9 @@ public class RloginRelayTests
         Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("Welcome\r\nbye"));
     }
 
-    [Test]
-    public async Task TheServersReasonForRefusingIsShown()
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task TheServersReasonForRefusingIsShown(bool serverCloses)
     {
         using TcpListener listener = new(IPAddress.Loopback, 0);
         listener.Start();
@@ -63,8 +65,10 @@ public class RloginRelayTests
 
         Task<bool> run = session.RunAsync("koen", "koen", "xterm");
         await ReceiveAsync(server, "\0koen\0koen\0xterm/38400\0".Length);
-        server.Send("\u0001Permission denied.\r\n"u8);
-        server.Shutdown(SocketShutdown.Both);
+        server.Send("\u0001Permission "u8);
+        server.Send("denied.\r\n"u8);
+        if (serverCloses)
+            server.Shutdown(SocketShutdown.Both);
 
         Assert.That(await run.WaitAsync(Timeout), Is.False);
         Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("Permission denied.\r\n"));

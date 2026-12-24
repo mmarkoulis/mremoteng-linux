@@ -1,3 +1,4 @@
+// Modified by telenavisiteam on 2026-12-24.
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Net.Sockets;
@@ -134,6 +135,14 @@ internal sealed class RloginSession(Socket socket, Stream input, Stream output, 
                     refused = data[0] == 1;
                     if (data[0] is 0 or 1)
                         data = data[1..];
+                }
+
+                // A BSD login refusal ends at the newline; the peer may keep the socket open.
+                int end = refused ? data.IndexOf((byte)'\n') : -1;
+                if (end >= 0)
+                {
+                    output.Write(data[..(end + 1)]);
+                    return false;
                 }
 
                 output.Write(data);
