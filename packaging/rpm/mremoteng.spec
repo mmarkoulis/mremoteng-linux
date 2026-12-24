@@ -1,4 +1,5 @@
-# The Debian build has already stripped and licensed the self-contained .NET payload.
+# Modified by telenavisiteam on 2026-12-24.
+# Use a freshly built Debian package containing all bundled license notices.
 %global debug_package %{nil}
 %global __brp_strip %{nil}
 %global __brp_strip_comment_note %{nil}
@@ -13,7 +14,7 @@ Release:        1
 Summary:        Tabbed SSH, RDP and VNC connection manager
 License:        GPL-2.0-only AND MIT
 URL:            https://github.com/telenavisiteam/mremoteng-linux
-Source0:        %{url}/releases/download/v%{version}/%{name}_%{version}_amd64.deb
+Source0:        %{name}_%{version}_amd64.deb
 Source1:        COPYING.txt
 ExclusiveArch:  x86_64
 BuildRequires:  binutils, tar, xz
@@ -31,11 +32,13 @@ The application includes its own .NET runtime and uses X11 or XWayland.
 mkdir -p %{buildroot}%{_libdir}
 ar p %{SOURCE0} data.tar.xz | tar -xJ -C %{buildroot} \
     ./usr/lib/mremoteng ./usr/bin/mremoteng ./usr/share/applications \
-    ./usr/share/icons ./usr/share/metainfo ./usr/share/doc/mremoteng/copyright
+    ./usr/share/icons ./usr/share/metainfo ./usr/share/doc/mremoteng
 mv %{buildroot}/usr/lib/mremoteng %{buildroot}%{_libdir}/
 ln -sfn ../lib64/mremoteng/mRemoteNG.Avalonia %{buildroot}%{_bindir}/mremoteng
 install -Dm644 %{SOURCE1} %{buildroot}%{_licensedir}/%{name}/COPYING.txt
-mv %{buildroot}%{_docdir}/%{name}/copyright %{buildroot}%{_licensedir}/%{name}/
+cd %{buildroot}%{_docdir}/%{name}
+mv copyright NOTICE.md CREDITS.md.gz ThirdPartyNotices.txt.gz %{buildroot}%{_licensedir}/%{name}/
+rm changelog.gz
 
 %check
 test -x %{buildroot}%{_bindir}/mremoteng

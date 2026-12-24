@@ -1,7 +1,8 @@
+# Modified by telenavisiteam on 2026-12-24.
 name: Linux release
 
 # Builds the Debian packages (amd64 and arm64), checks them with lintian, installs and starts them on Debian 12,
-# Debian 13 and Ubuntu 24.04, and for a v* tag publishes them as a GitHub release.
+# Debian 13 and Ubuntu 24.04, and stages a draft for source and license review.
 
 on:
   push:
@@ -103,6 +104,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - name: Download the packages
         uses: actions/download-artifact@v8
         with:
@@ -110,13 +112,15 @@ jobs:
           merge-multiple: true
           path: artifacts
 
-      - name: Publish the release
+      - name: Stage the release for source and license review
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd artifacts
-          sha256sum *.deb > SHA256SUMS
           version="${GITHUB_REF_NAME#v}"
+          bash scripts/source-archive.sh "artifacts/mRemoteNG-$version-source.tar.gz"
+          cp COPYING.txt NOTICE.md CREDITS.md artifacts/
+          cd artifacts
+          sha256sum *.deb *.tar.gz COPYING.txt NOTICE.md CREDITS.md > SHA256SUMS
           title="mRemoteNG for Linux $version"
           stage=""
           prerelease=""
@@ -127,6 +131,9 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<EOF
           An unofficial Linux port of [mRemoteNG](https://github.com/mRemoteNG/mRemoteNG). It is not made by, affiliated with or endorsed by the mRemoteNG project.$stage
 
+          Copyright © 2007–2026 mRemoteNG contributors. Free software under GNU GPL version 2 only, without warranty.
+          See COPYING.txt, NOTICE.md and mRemoteNG-$version-source.tar.gz below for the terms, changes, source and build scripts.
+
           Debian packages for Debian 12 and 13, Ubuntu 24.04 and Zorin OS 18 (amd64 and arm64). Check and install with:
 
           \`\`\`
@@ -136,5 +143,5 @@ jobs:
 
           See the [README](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md) for what works and what is not supported yet.
           EOF
-          gh release create "$GITHUB_REF_NAME" *.deb SHA256SUMS --repo "$GITHUB_REPOSITORY" $prerelease \
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag *.deb *.tar.gz COPYING.txt NOTICE.md CREDITS.md SHA256SUMS --repo "$GITHUB_REPOSITORY" $prerelease \
             --title "$title" --notes-file "$RUNNER_TEMP/notes.md"

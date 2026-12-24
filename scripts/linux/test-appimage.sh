@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by telenavisiteam on 2026-12-24.
 # Test the portable build without installing anything or touching the user's desktop profile.
 set -euo pipefail
 
@@ -17,6 +18,8 @@ fi
 # Extract once so a timeout during the GUI check cannot leave a runtime extraction behind.
 cd "$profile"
 "$image" --appimage-extract > /dev/null
+test -s squashfs-root/usr/share/doc/mremoteng/COPYING.txt
+gzip -t squashfs-root/usr/share/doc/mremoteng/ThirdPartyNotices.txt.gz
 status=0
 timeout 15s xvfb-run -a ./squashfs-root/AppRun || status=$?
 file="$XDG_DATA_HOME/mRemoteNG/confCons.xml"

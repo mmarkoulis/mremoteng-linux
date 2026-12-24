@@ -1,3 +1,4 @@
+// Modified by telenavisiteam on 2026-12-24.
 using System.Net;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;

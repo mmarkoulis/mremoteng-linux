@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by telenavisiteam on 2026-12-24.
 # Reuse the self-contained binaries, desktop entry and licence notices from the Debian build.
 # Usage: bash scripts/linux/build-appimage.sh path/to/mremoteng_VERSION_ARCH.deb path/to/runtime-ARCH
 set -euo pipefail
@@ -23,6 +24,10 @@ stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 app="$stage/AppDir"
 dpkg-deb -x "$deb" "$app"
+test -s "$app/usr/share/doc/mremoteng/ThirdPartyNotices.txt.gz" || {
+    echo "Rebuild the Debian package with the bundled dependency notices first." >&2
+    exit 1
+}
 id=io.github.keithmarex.mremoteng
 ln -s usr/bin/mremoteng "$app/AppRun"
 ln -s "usr/share/applications/$id.desktop" "$app/$id.desktop"

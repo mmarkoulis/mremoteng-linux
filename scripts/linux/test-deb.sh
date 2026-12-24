@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by telenavisiteam on 2026-12-24.
 # Installs the mRemoteNG for Linux package on a clean system (a debian or ubuntu container, as root) and checks
 # that it works there: every library resolves, --version answers, the app starts on a virtual X server and
 # creates its connection file, and removing the package removes it.
@@ -29,6 +30,9 @@ echo "all found"
 
 echo "== mremoteng --version"
 mremoteng --version
+mremoteng --license | grep -F 'Version 2, June 1991'
+test -s /usr/share/doc/mremoteng/NOTICE.md
+gzip -t /usr/share/doc/mremoteng/{CREDITS.md,ThirdPartyNotices.txt}.gz
 
 echo "== The executable's helper modes (raw TCP relay; the askpass helper is the same executable)"
 set +e

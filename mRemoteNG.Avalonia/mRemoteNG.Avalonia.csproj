@@ -1,3 +1,4 @@
+<!-- Modified by telenavisiteam on 2026-12-24. -->
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The Linux (Avalonia) app. Platform-neutral logic lives in mRemoteNG.Core, shared with the WinForms app. -->
   <PropertyGroup>
@@ -12,9 +13,12 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <Version>0.1.2</Version>
     <Product>mRemoteNG</Product>
+    <PackageLicenseExpression>GPL-2.0-only</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="mRemoteNG.Avalonia.Tests" />
+    <EmbeddedResource Include="../COPYING.txt" LogicalName="COPYING.txt" />
+    <EmbeddedResource Include="../NOTICE.md" LogicalName="NOTICE.md" />
   </ItemGroup>
   <ItemGroup>
     <!-- The window icon; the packaging installs the same icon for the desktop. -->
